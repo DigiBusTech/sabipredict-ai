@@ -10,6 +10,52 @@ interface IncomingTicket {
   legs: BetLeg[];
 }
 
+async function tryMintSportyBetCode(legs: BetLeg[]): Promise<string | null> {
+  const allHaveMeta =
+    legs.length > 0 &&
+    legs.every((l) => l.meta?.eventId && l.meta?.marketId && l.meta?.outcomeId);
+  if (!allHaveMeta) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const selections = legs.map((l) => ({
+      eventId: l.meta!.eventId,
+      marketId: l.meta!.marketId,
+      specifier: l.meta!.specifier || '',
+      outcomeId: l.meta!.outcomeId,
+      sportId: l.meta!.sportId || 'sr:sport:1',
+    }));
+
+    const res = await fetch('https://www.sportybet.com/api/ng/orders/share', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'Client-Id': 'web',
+        Platform: 'web',
+        Operid: '2',
+        Origin: 'https://www.sportybet.com',
+        Referer: 'https://www.sportybet.com/ng/',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      },
+      body: JSON.stringify({ selections }),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+
+    if (!res.ok) return null;
+    const json = await res.json();
+    const code = json?.data?.shareCode;
+    return typeof code === 'string' && code.trim().length > 0 ? code.trim().toUpperCase() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -47,8 +93,12 @@ export async function POST(req: NextRequest) {
             `${idx + 1}. ${l.match} — ${l.translatedMarket}: ${l.translatedSelection} @ ${l.odds.toFixed(2)}`
         );
 
+        const nativeBookmakerCode =
+          targetBookmaker === 'sportybet' ? await tryMintSportyBetCode(ticket.legs) : null;
+        const nativeCodeStatus = nativeBookmakerCode ? 'minted' : 'manual-checklist';
+
         const shareText = [
-          `[${bookie.name} Remix • ${sabiremixCode}] ${ticket.label}`,
+          `[${bookie.name} Remix • ${nativeBookmakerCode ? `Code: ${nativeBookmakerCode}` : sabiremixCode}] ${ticket.label}`,
           `Legs: ${translatedLegs.length} | Combined Odds: ${combinedOdds.toFixed(2)}x | Est. Payout (₦${stake.toLocaleString()}): ₦${estimatedPayout.toLocaleString()}`,
           '---',
           ...lines,
@@ -61,8 +111,8 @@ export async function POST(req: NextRequest) {
           label: ticket.label,
           targetBookmaker,
           sabiremixCode,
-          nativeBookmakerCode: null,
-          nativeCodeStatus: 'manual-checklist',
+          nativeBookmakerCode,
+          nativeCodeStatus,
           combinedOdds,
           estimatedPayout,
           legs: translatedLegs,

@@ -52,6 +52,15 @@ async function tryExtractSportyBet(code: string): Promise<{ legs: BetLeg[]; warn
         kickoffTime: kickoff,
         sourceBookmaker: 'sportybet',
         enabled: true,
+        meta: {
+          eventId: item?.eventId ? String(item.eventId) : undefined,
+          marketId: item?.markets?.[0]?.id ? String(item.markets[0].id) : undefined,
+          specifier: item?.markets?.[0]?.specifier ? String(item.markets[0].specifier) : undefined,
+          outcomeId: item?.markets?.[0]?.outcomes?.[0]?.id
+            ? String(item.markets[0].outcomes[0].id)
+            : undefined,
+          sportId: item?.sport?.id ? String(item.sport.id) : 'sr:sport:1',
+        },
       };
     });
 

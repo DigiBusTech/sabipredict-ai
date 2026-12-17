@@ -691,17 +691,35 @@ export default function RemixWorkbench({
                             {legs.length} legs • Est. Payout: ₦{estPayout.toLocaleString()}
                           </div>
                         </div>
-                        <div className="text-right">
+                        <div className="text-right space-y-1">
                           <div className="text-sm font-mono font-black text-emerald-400">
                             {combinedOdds.toFixed(2)}x
                           </div>
-                          {gen && (
-                            <span className="inline-block rounded bg-[#1C2541] px-2 py-0.5 text-[10px] font-mono font-bold text-[#48CAE4]">
-                              {gen.sabiremixCode}
+                          {gen && gen.nativeBookmakerCode ? (
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(gen.nativeBookmakerCode!, `native-${gen.ticketId}`)}
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                              title={`Copy native ${BOOKMAKERS[targetBookmaker].name} booking code`}
+                            >
+                              {copiedId === `native-${gen.ticketId}` ? 'Copied!' : `${BOOKMAKERS[targetBookmaker].shortName} Code: ${gen.nativeBookmakerCode}`}
+                            </button>
+                          ) : gen ? (
+                            <span
+                              className="inline-block rounded bg-[#1C2541] px-2 py-0.5 text-[10px] font-mono font-bold text-slate-300"
+                              title="SabiRemix share ID (use Copy Slip or Overlay to load on bookmaker)"
+                            >
+                              Share ID: {gen.sabiremixCode}
                             </span>
-                          )}
+                          ) : null}
                         </div>
                       </div>
+
+                      {gen && !gen.nativeBookmakerCode && (
+                        <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[10px] text-amber-200 leading-snug">
+                          <strong>{gen.sabiremixCode}</strong> is a SabiRemix Share Link ID—not a {BOOKMAKERS[targetBookmaker].name} booking code. Use <strong>Copy Slip</strong> or <strong>Overlay</strong> to place these games on {BOOKMAKERS[targetBookmaker].name}.
+                        </div>
+                      )}
 
                       <div className="space-y-1.5 border-t border-[#1C2541] pt-2.5">
                         {legs.map((leg, i) => {

@@ -25,6 +25,13 @@ export interface BetLeg {
   kickoffTime: string;
   sourceBookmaker?: BookmakerId;
   enabled?: boolean;
+  meta?: {
+    eventId?: string;
+    marketId?: string;
+    specifier?: string;
+    outcomeId?: string;
+    sportId?: string;
+  };
 }
 
 export type SplitStrategy = 'sequential' | 'alternating' | 'balanced-odds';
