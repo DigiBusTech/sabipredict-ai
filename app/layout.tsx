@@ -33,13 +33,15 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, branding] = await Promise.all([getRequestLocale(), getSiteBranding()]);
   const managed = await getPageMetadata('/', locale, {
-    title: `${branding?.site_name || 'SabiPredict AI'} | Algorithmic Football Intelligence & Predictions`,
-    description: branding?.site_tagline || 'Sports analytics, football predictions, and match insights.',
+    title: `${branding?.site_name || 'SabiRemix'} | Bet Slip Splitter, Trimmer & Bookmaker Code Studio`,
+    description:
+      branding?.site_tagline ||
+      'Split long accumulators, trim risky legs, filter odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.',
   });
   return {
     ...managed,
     manifest: '/manifest.json',
-    appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: branding?.site_name || 'SabiPredict' },
+    appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: branding?.site_name || 'SabiRemix' },
     icons: { icon: branding?.favicon_url || '/icons/icon.svg', apple: branding?.favicon_url || '/icons/icon.svg' },
   };
 }

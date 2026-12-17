@@ -18,13 +18,13 @@ export default function Footer() {
                 <Activity className="h-4 w-4 stroke-[2.5]" />
               </div>
               <span className="text-base font-black text-white">
-                SabiPredict <span className="text-[#48CAE4]">AI</span>
+                SabiRemix <span className="text-emerald-400">PRO</span>
               </span>
             </div>
             <p className="text-xs text-slate-400 max-w-md leading-relaxed">
               {t(
                 'footer.aboutText',
-                'Your trusted AI sports prediction platform. SabiPredict analyzes live match data, team form, and historical stats to provide the most accurate and reliable football tips.'
+                'Your smart bet-slip remix and ticket management studio. Split long accumulators, trim risky legs, filter by odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.'
               )}
             </p>
             <div className="flex items-center gap-2 text-[11px] text-[#48CAE4] font-mono">
@@ -38,6 +38,11 @@ export default function Footer() {
               {t('footer.platform', 'Platform')}
             </h3>
             <ul className="space-y-2 text-xs">
+              <li>
+                <Link href="/remix" className="hover:text-emerald-400 transition-colors">
+                  Ticket Remix Studio
+                </Link>
+              </li>
               <li>
                 <Link href="/predictions" className="hover:text-[#48CAE4] transition-colors">
                   {t('footer.dailyPredictions', 'Daily Predictions')}
@@ -70,7 +75,7 @@ export default function Footer() {
               <span>
                 {t(
                   'footer.disclaimerText',
-                  'SabiPredict AI is a sports statistical research platform. Gambling carries financial risk. Please gamble responsibly. 18+ only.'
+                  'SabiRemix is a sports slip-editing and statistical research tool. Verify live odds on your bookmaker before placing. Gambling carries financial risk. 18+ only.'
                 )}
               </span>
             </div>
@@ -79,7 +84,7 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-[#1C2541] flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
           <p>
-            © {new Date().getFullYear()} SabiPredict AI. {t('footer.allRightsReserved', 'All rights reserved.')}
+            © {new Date().getFullYear()} SabiRemix. {t('footer.allRightsReserved', 'All rights reserved.')}
           </p>
           <div className="flex items-center gap-4 text-[11px] text-slate-500">
             <Link href="/terms" className="hover:text-slate-400 transition-colors">

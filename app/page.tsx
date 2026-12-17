@@ -11,6 +11,7 @@ import { getHomepageContent } from '@/lib/site-content';
 import { getActivePromoSlots } from '@/lib/site-content';
 import PromoSlotCard from '@/components/PromoSlotCard';
 import ScrollReveal from '@/components/ScrollReveal';
+import RemixWorkbench from '@/components/remix/RemixWorkbench';
 
 export default async function HomePage() {
   const locale = await getRequestLocale();
@@ -38,6 +39,13 @@ export default async function HomePage() {
       {/* Hero Section */}
       <ScrollReveal><HeroSection content={homepageContent} /></ScrollReveal>
       {heroPromos.map((promo) => <ScrollReveal key={promo.id} className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"><PromoSlotCard slot={promo} locale={locale} /></ScrollReveal>)}
+
+      {/* Primary SabiRemix Interactive Workbench */}
+      <ScrollReveal>
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RemixWorkbench />
+        </section>
+      </ScrollReveal>
 
       {/* Main Core Date-Filtered Predictions Section */}
       <ScrollReveal><section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

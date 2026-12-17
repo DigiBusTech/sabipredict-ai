@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   TrendingUp, Crown, BookOpen, ShieldCheck, Menu, X, 
-  CreditCard, LogOut, UserCheck, Activity, User, Users, MessageSquareQuote
+  CreditCard, LogOut, UserCheck, Activity, User, Users, MessageSquareQuote, Scissors
 } from 'lucide-react';
 import { UserProfile, SiteBrandingSettings } from '@/lib/types';
 import { signOutAction } from '@/app/actions/auth';
@@ -29,6 +29,7 @@ export default function Header({
   const isVip = userProfile?.role === 'vip_user' || isAdmin;
 
   const links = [
+    { href: '/remix', label: t('nav.remix', 'Ticket Remix'), icon: Scissors },
     { href: '/predictions', label: t('nav.predictions', 'Predictions'), icon: TrendingUp },
     { href: '/pricing', label: t('nav.pricing', 'Pricing'), icon: CreditCard },
     { href: '/vip', label: t('nav.vipLounge', 'VIP Lounge'), icon: Crown },
@@ -39,7 +40,7 @@ export default function Header({
     ...(isAdmin ? [{ href: '/admin', label: t('nav.adminPanel', 'Admin Panel'), icon: ShieldCheck, admin: true }] : []),
   ];
 
-  const siteTitle = branding?.site_name || 'SabiPredict';
+  const siteTitle = branding?.site_name || 'SabiRemix';
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#1C2541] bg-[#0B132B]/95 backdrop-blur-md">
@@ -53,7 +54,7 @@ export default function Header({
                 <Activity className="h-4 w-4 stroke-[2.5]" />
               </div>
               <span className="text-lg font-black tracking-tight text-white">
-                {siteTitle} <span className="text-[#48CAE4]">AI</span>
+                {siteTitle} <span className="text-emerald-400">PRO</span>
               </span>
             </>
           )}

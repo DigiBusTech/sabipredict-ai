@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, TrendingUp, Crown, User, ShieldCheck } from 'lucide-react';
+import { Home, TrendingUp, Crown, User, ShieldCheck, Scissors } from 'lucide-react';
 import { UserProfile } from '@/lib/types';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 
@@ -17,6 +17,7 @@ export default function MobileBottomBar({
   const isAdmin = userProfile?.role === 'admin';
   const tabs = [
     { href: '/', label: 'Home', icon: Home },
+    { href: '/remix', label: 'Remix', icon: Scissors },
     { href: '/predictions', label: t('nav.predictions', 'Predictions'), icon: TrendingUp },
     { href: '/vip', label: t('nav.vipLounge', 'VIP Lounge'), icon: Crown, isVip: true },
     ...(isAdmin
