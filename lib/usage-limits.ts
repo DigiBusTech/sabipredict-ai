@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import type { UserProfile } from '@/lib/types';
 
-export type UsageTier = 'visitor' | 'free' | 'vip';
+export type UsageTier = 'visitor' | 'free' | 'vip' | 'admin';
 
 export interface TierLimits {
   tier: UsageTier;
@@ -27,10 +27,8 @@ const COOKIE_NAME = 'sabiremix_usage';
 
 export function resolveUserTier(profile?: UserProfile | null): UsageTier {
   if (!profile) return 'visitor';
-  if (
-    profile.role === 'admin' ||
-    (profile.role === 'vip_user' && profile.subscription_status === 'active')
-  ) {
+  if (profile.role === 'admin') return 'admin';
+  if (profile.role === 'vip_user' && profile.subscription_status === 'active') {
     return 'vip';
   }
   return 'free';
@@ -38,6 +36,16 @@ export function resolveUserTier(profile?: UserProfile | null): UsageTier {
 
 export function getTierLimits(tier: UsageTier): TierLimits {
   switch (tier) {
+    case 'admin':
+      return {
+        tier: 'admin',
+        label: 'Admin Unlimited',
+        dailyRemixes: null,
+        dailyOcr: null,
+        maxLegs: null,
+        maxSplits: 3,
+        vipPredictions: true,
+      };
     case 'vip':
       return {
         tier: 'vip',

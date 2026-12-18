@@ -286,7 +286,7 @@ export default function RemixWorkbench({
               </strong>
             </span>
           </div>
-          {usage.tier !== 'vip' && (
+          {usage.tier !== 'vip' && usage.tier !== 'admin' && (
             <div className="flex items-center gap-2 shrink-0">
               {usage.tier === 'visitor' && (
                 <Link

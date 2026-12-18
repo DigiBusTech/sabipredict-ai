@@ -69,14 +69,20 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
       return profile as UserProfile;
     }
 
-    // Auto-heal missing profile row (e.g. signed up before schema trigger) so login always grants access
+    // Auto-heal missing profile row (respecting auth metadata role if set)
+    const metaRole =
+      (user.app_metadata?.role as UserProfile['role'] | undefined) ||
+      (user.user_metadata?.role as UserProfile['role'] | undefined);
+    const resolvedRole: UserProfile['role'] =
+      metaRole === 'admin' || metaRole === 'vip_user' ? metaRole : 'free_user';
+
     const fallbackProfile: UserProfile = {
       id: user.id,
       email: user.email || '',
       full_name: (user.user_metadata?.full_name as string) || user.email?.split('@')[0] || 'Member',
-      role: 'free_user',
-      subscription_status: 'inactive',
-      subscription_tier: 'free',
+      role: resolvedRole,
+      subscription_status: resolvedRole === 'admin' ? 'active' : 'inactive',
+      subscription_tier: resolvedRole === 'admin' || resolvedRole === 'vip_user' ? 'vip' : 'free',
       created_at: user.created_at || new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
