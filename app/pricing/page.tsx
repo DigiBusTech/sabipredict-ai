@@ -53,6 +53,11 @@ export default async function PricingPage() {
   ]);
 
   const activeGateway = paymentSettings?.active_provider || 'bachs';
+  const enabledProviders = paymentSettings?.enabled_providers
+    ? (['bachs', 'paystack', 'stripe', 'manual'] as const).filter(
+        (p) => Boolean(paymentSettings.enabled_providers?.[p])
+      )
+    : [activeGateway];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
@@ -75,6 +80,7 @@ export default async function PricingPage() {
         plans={plans}
         userProfile={profile}
         activeGateway={activeGateway}
+        enabledProviders={enabledProviders}
         initialManualMethods={manualMethods}
       />
 

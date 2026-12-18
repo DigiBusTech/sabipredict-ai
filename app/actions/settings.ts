@@ -47,12 +47,13 @@ export async function saveSportsmonksSettingsAction(apiKey: string) {
 
 export async function savePaymentSettingsAction(settings: PaymentGatewaySettings) {
   await verifyAdmin();
-  if (settings.active_provider === 'bachs') {
+  const isBachsEnabled = settings.active_provider === 'bachs' || Boolean(settings.enabled_providers?.bachs);
+  if (isBachsEnabled) {
     if (!/^sk_(live|sandbox)_/.test(settings.bachs_api_key?.trim() || '')) {
-      return { success: false, message: 'Enter a Bachs live or sandbox API key.' };
+      return { success: false, message: 'Enter a valid Bachs API key starting with sk_live_ or sk_sandbox_.' };
     }
-    if (!settings.bachs_webhook_secret?.trim().startsWith('whsec_')) {
-      return { success: false, message: 'Enter the Bachs webhook signing secret (whsec_...).' };
+    if (!settings.bachs_webhook_secret?.trim()) {
+      return { success: false, message: 'Enter your Bachs webhook signing secret.' };
     }
   }
   const success = await updateSystemSettings(
@@ -62,7 +63,13 @@ export async function savePaymentSettingsAction(settings: PaymentGatewaySettings
   );
   revalidatePath('/admin');
   revalidatePath('/pricing');
-  return { success, message: 'Payment gateway configuration saved.' };
+  revalidatePath('/account/billing');
+  return {
+    success,
+    message: success
+      ? `Payment gateway configuration saved (Default: ${settings.active_provider.toUpperCase()}).`
+      : 'Failed to save payment gateway configuration.',
+  };
 }
 
 export async function saveAILLMSettingsAction(settings: AILLMSettings) {

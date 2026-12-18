@@ -47,6 +47,11 @@ export default async function AccountBillingPage({
   ]);
 
   const activeGateway = paymentSettings?.active_provider || 'bachs';
+  const enabledProviders = paymentSettings?.enabled_providers
+    ? (['bachs', 'paystack', 'stripe', 'manual'] as const).filter(
+        (p) => Boolean(paymentSettings.enabled_providers?.[p])
+      )
+    : [activeGateway];
   const isVipActive =
     (profile.role === 'vip_user' || profile.role === 'admin') &&
     profile.subscription_status === 'active';
@@ -152,6 +157,7 @@ export default async function AccountBillingPage({
             plans={plans}
             userProfile={profile}
             activeGateway={activeGateway}
+            enabledProviders={enabledProviders}
             initialManualMethods={manualMethods}
           />
         )}

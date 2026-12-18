@@ -45,6 +45,17 @@ export default function ApiTab({
   const [activePayment, setActivePayment] = useState<'bachs' | 'paystack' | 'stripe' | 'manual'>(
     paymentSettings?.active_provider || 'bachs'
   );
+  const [enabledProviders, setEnabledProviders] = useState<{
+    bachs: boolean;
+    paystack: boolean;
+    stripe: boolean;
+    manual: boolean;
+  }>({
+    bachs: paymentSettings?.enabled_providers?.bachs ?? paymentSettings?.active_provider === 'bachs',
+    paystack: paymentSettings?.enabled_providers?.paystack ?? paymentSettings?.active_provider === 'paystack',
+    stripe: paymentSettings?.enabled_providers?.stripe ?? paymentSettings?.active_provider === 'stripe',
+    manual: paymentSettings?.enabled_providers?.manual ?? paymentSettings?.active_provider === 'manual',
+  });
   const [bachsApiKey, setBachsApiKey] = useState(paymentSettings?.bachs_api_key || '');
   const [bachsWebhookSecret, setBachsWebhookSecret] = useState(paymentSettings?.bachs_webhook_secret || '');
   const [stripePublic, setStripePublic] = useState(paymentSettings?.stripe_public_key || '');
@@ -54,6 +65,7 @@ export default function ApiTab({
   const [manualDetails, setManualDetails] = useState(paymentSettings?.manual_bank_details || '');
   const [loadingPay, setLoadingPay] = useState(false);
   const [payMsg, setPayMsg] = useState<string | null>(null);
+  const [paySuccess, setPaySuccess] = useState<boolean | null>(null);
 
   // Manual payment methods dynamic management
   const [methods, setMethods] = useState<ManualPaymentMethod[]>(initialManualMethods);
@@ -146,9 +158,12 @@ export default function ApiTab({
   const handleSavePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoadingPay(true);
+    setPayMsg(null);
+    setPaySuccess(null);
     try {
       const res = await savePaymentSettingsAction({
         active_provider: activePayment,
+        enabled_providers: enabledProviders,
         bachs_api_key: bachsApiKey,
         bachs_webhook_secret: bachsWebhookSecret,
         stripe_public_key: stripePublic,
@@ -157,10 +172,14 @@ export default function ApiTab({
         paystack_secret_key: paystackSecret,
         manual_bank_details: manualDetails,
       });
+      setPaySuccess(Boolean(res.success));
       setPayMsg(res.message);
     } finally {
       setLoadingPay(false);
-      setTimeout(() => setPayMsg(null), 3500);
+      setTimeout(() => {
+        setPayMsg(null);
+        setPaySuccess(null);
+      }, 5000);
     }
   };
 
@@ -244,20 +263,75 @@ export default function ApiTab({
         </div>
 
         <div>
-          <label className="text-slate-300 block mb-1 font-semibold">Active Payment Gateway</label>
-          <div className="flex flex-wrap gap-2">
-            {(['bachs', 'paystack', 'stripe', 'manual'] as const).map((prov) => (
-              <button
-                key={prov}
-                type="button"
-                onClick={() => setActivePayment(prov)}
-                className={`rounded-xl px-3.5 py-1.5 font-bold capitalize cursor-pointer ${
-                  activePayment === prov ? 'bg-emerald-500 text-[#070B12]' : 'bg-[#0B132B] text-slate-400 border border-[#223156]'
-                }`}
-              >
-                {prov === 'bachs' ? 'Bachs Pay' : prov}
-              </button>
-            ))}
+          <label className="text-slate-300 block mb-2 font-semibold">
+            Active Payment Methods (Mark / Unmark for Checkout)
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {(
+              [
+                { id: 'bachs', label: 'Bachs Pay (Auto)' },
+                { id: 'paystack', label: 'Paystack (Auto)' },
+                { id: 'stripe', label: 'Stripe (Auto)' },
+                { id: 'manual', label: 'Manual Transfer' },
+              ] as const
+            ).map((prov) => {
+              const isEnabled = Boolean(enabledProviders[prov.id]);
+              const isDefault = activePayment === prov.id;
+              return (
+                <div
+                  key={prov.id}
+                  className={`rounded-xl border p-3 space-y-2 transition ${
+                    isDefault
+                      ? 'border-emerald-400/60 bg-[#0B132B]'
+                      : 'border-[#223156] bg-[#0B132B]/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActivePayment(prov.id)}
+                      className="text-left font-bold text-white hover:text-emerald-300 cursor-pointer"
+                    >
+                      {prov.label}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEnabledProviders((prev) => ({ ...prev, [prov.id]: !prev[prov.id] }))
+                      }
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black cursor-pointer ${
+                        isEnabled
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          : 'bg-slate-800 text-slate-400 border border-slate-700'
+                      }`}
+                    >
+                      {isEnabled ? 'Active' : 'Off'}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePayment(prov.id);
+                        setEnabledProviders((prev) => ({ ...prev, [prov.id]: true }));
+                      }}
+                      className={`font-bold cursor-pointer ${
+                        isDefault ? 'text-emerald-400' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {isDefault ? '✓ Default Gateway' : 'Set as Default'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivePayment(prov.id)}
+                      className="text-[#48CAE4] hover:underline cursor-pointer"
+                    >
+                      Configure
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -428,7 +502,11 @@ export default function ApiTab({
           </div>
         )}
 
-        {payMsg && <p className="text-emerald-400 font-semibold">{payMsg}</p>}
+        {payMsg && (
+          <p className={`font-semibold ${paySuccess === false ? 'text-rose-400' : 'text-emerald-400'}`}>
+            {payMsg}
+          </p>
+        )}
 
         <div className="flex justify-end pt-1">
           <button type="submit" disabled={loadingPay} className="rounded-xl bg-[#48CAE4] px-4 py-1.5 font-bold text-[#0B132B] hover:bg-[#00B4D8]">

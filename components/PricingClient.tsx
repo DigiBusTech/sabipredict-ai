@@ -15,17 +15,20 @@ import { submitManualPaymentProofAction, uploadPaymentProofAction } from '@/app/
 export default function PricingClient({
   plans,
   userProfile,
-  activeGateway = 'manual',
+  activeGateway = 'bachs',
+  enabledProviders,
   initialManualMethods = [],
 }: {
   plans: SubscriptionPlan[];
   userProfile?: UserProfile | null;
   activeGateway?: 'bachs' | 'paystack' | 'stripe' | 'manual';
+  enabledProviders?: Array<'bachs' | 'paystack' | 'stripe' | 'manual'>;
   initialManualMethods?: ManualPaymentMethod[];
 }) {
   const router = useRouter();
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('monthly');
+  const [methodPickerPlan, setMethodPickerPlan] = useState<SubscriptionPlan | null>(null);
 
   // Manual payment checkout state
   const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
@@ -53,13 +56,15 @@ export default function PricingClient({
     ...plans.filter((plan) => plan.interval === billingInterval && !freePlans.some((freePlan) => freePlan.id === plan.id)),
   ];
 
-  const handleSubscribe = async (plan: SubscriptionPlan) => {
-    if (!userProfile) {
-      router.push('/login?redirect=/pricing');
-      return;
-    }
+  const activeProvidersList =
+    enabledProviders && enabledProviders.length > 0 ? enabledProviders : [activeGateway];
 
-    if (activeGateway === 'manual') {
+  const startCheckoutWithProvider = async (
+    plan: SubscriptionPlan,
+    chosenProvider: 'bachs' | 'paystack' | 'stripe' | 'manual'
+  ) => {
+    setMethodPickerPlan(null);
+    if (chosenProvider === 'manual') {
       setSelectedPlan(plan);
       if (initialManualMethods.length > 0 && !selectedMethod) {
         setSelectedMethod(initialManualMethods[0]);
@@ -73,26 +78,52 @@ export default function PricingClient({
       return;
     }
 
-    // Automated provider initialization (Bachs / Paystack / Stripe)
     setLoadingPlanId(plan.id);
     try {
-      const res = await createCheckoutSessionAction(plan.id);
+      const res = await createCheckoutSessionAction(plan.id, chosenProvider);
       if (res?.error && res.redirect) {
         window.location.href = res.redirect;
         return;
       }
       if (res?.error) {
-        setGatewayNotice({ open: true, provider: activeGateway, msg: res.error });
+        setGatewayNotice({ open: true, provider: chosenProvider, msg: res.error });
         return;
       }
       if ('checkoutUrl' in res && res.checkoutUrl) {
         window.location.href = res.checkoutUrl;
         return;
       }
-      setGatewayNotice({ open: true, provider: res.provider || activeGateway, msg: res.instructions || res.message });
+      setGatewayNotice({
+        open: true,
+        provider: res.provider || chosenProvider,
+        msg: res.instructions || res.message,
+      });
     } finally {
       setLoadingPlanId(null);
     }
+  };
+
+  const handleSubscribe = async (plan: SubscriptionPlan) => {
+    if (!userProfile) {
+      router.push('/login?redirect=/pricing');
+      return;
+    }
+
+    if (enabledProviders && enabledProviders.length === 0) {
+      setGatewayNotice({
+        open: true,
+        provider: activeGateway,
+        msg: 'No payment methods are currently enabled. Please contact support or enable one in Admin.',
+      });
+      return;
+    }
+
+    if (activeProvidersList.length > 1) {
+      setMethodPickerPlan(plan);
+      return;
+    }
+
+    await startCheckoutWithProvider(plan, activeProvidersList[0]);
   };
 
   const handleCopyAccountDetails = (text: string) => {
@@ -542,6 +573,51 @@ export default function PricingClient({
                 </form>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Payment Method Picker Modal (when multiple methods are active) */}
+      {methodPickerPlan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#070B12]/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-[#1D293D] bg-[#0E1522] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-white">
+                <CreditCard className="h-5 w-5 text-emerald-400" />
+                <h3 className="font-bold text-sm">Select Payment Method</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMethodPickerPlan(null)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-400">
+              Choose how you want to pay for <strong className="text-white">{methodPickerPlan.name}</strong>:
+            </p>
+            <div className="space-y-2">
+              {activeProvidersList.map((prov) => (
+                <button
+                  key={prov}
+                  type="button"
+                  onClick={() => startCheckoutWithProvider(methodPickerPlan, prov)}
+                  className="w-full flex items-center justify-between rounded-xl border border-[#1D293D] bg-[#070B12] px-4 py-3 text-xs font-bold text-white hover:border-emerald-400 transition cursor-pointer"
+                >
+                  <span>
+                    {prov === 'bachs'
+                      ? 'Bachs Pay (Card / Transfer / Crypto)'
+                      : prov === 'paystack'
+                      ? 'Paystack Checkout'
+                      : prov === 'stripe'
+                      ? 'Stripe Checkout'
+                      : 'Manual Bank / Crypto Transfer'}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-emerald-400" />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

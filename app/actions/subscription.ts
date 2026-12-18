@@ -29,7 +29,20 @@ export async function createCheckoutSessionAction(planId: string, providerOverri
   }
 
   const paymentSettings = await getSystemSettings<PaymentGatewaySettings>('payment_gateways');
-  const provider = providerOverride || paymentSettings?.active_provider || 'manual';
+  const allProviders = ['bachs', 'paystack', 'stripe', 'manual'] as const;
+  const enabledMap = paymentSettings?.enabled_providers;
+  const enabledList = enabledMap
+    ? allProviders.filter((p) => Boolean(enabledMap[p]))
+    : [paymentSettings?.active_provider || 'bachs'];
+
+  if (enabledList.length === 0) {
+    return { error: 'No payment methods are currently enabled. Enable one in Admin → API Management.' };
+  }
+
+  let provider = (providerOverride as (typeof allProviders)[number] | undefined) || paymentSettings?.active_provider || enabledList[0];
+  if (!enabledList.includes(provider)) {
+    provider = enabledList[0];
+  }
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
   if (provider === 'manual') {
