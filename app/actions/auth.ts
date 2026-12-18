@@ -26,6 +26,8 @@ export async function signInAction(formData: FormData) {
     return { error: error.message };
   }
 
+  let targetRedirect = redirectTo;
+
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
     const { data: moderation } = await supabase
@@ -37,10 +39,27 @@ export async function signInAction(formData: FormData) {
       revalidatePath('/', 'layout');
       redirect('/support/appeal');
     }
+
+    // Route admins straight to /admin when no custom redirect was requested
+    if (!targetRedirect || targetRedirect === '/' || targetRedirect === '/account') {
+      const admin = createAdminClient();
+      let { data: prof } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (!prof) {
+        const own = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+        prof = own.data;
+      }
+      if (!prof && user.email) {
+        const byEmail = await admin.from('profiles').select('role').ilike('email', user.email).maybeSingle();
+        prof = byEmail.data;
+      }
+      if (prof?.role === 'admin') {
+        targetRedirect = '/admin';
+      }
+    }
   }
 
   revalidatePath('/', 'layout');
-  redirect(redirectTo);
+  redirect(targetRedirect);
 }
 
 export async function signUpAction(formData: FormData) {
