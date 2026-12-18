@@ -23,13 +23,17 @@ export async function POST(req: NextRequest) {
     const profile = await getCurrentUserProfile();
     const usage = await getUsageSnapshot(profile);
 
+    if (!usage.limits.features.screenshot_ocr) {
+      return NextResponse.json(
+        { error: 'Your current plan does not include Screenshot OCR.', upgradeRequired: true, usage },
+        { status: 403 }
+      );
+    }
+
     if (usage.ocrRemaining !== null && usage.ocrRemaining <= 0) {
       return NextResponse.json(
         {
-          error:
-            usage.tier === 'visitor'
-              ? 'Screenshot OCR requires a free account (1/day) or VIP Pro (unlimited).'
-              : 'Free daily Screenshot OCR limit reached (1/1). Upgrade to VIP Pro for unlimited OCR scans.',
+          error: `${usage.limits.label} daily Screenshot OCR limit reached. Upgrade your plan for a higher limit.`,
           upgradeRequired: true,
           usage,
         },
@@ -146,6 +150,15 @@ Do not include markdown fences or extra commentary.`;
       };
     });
 
+    const allowedLegs =
+      usage.limits.maxLegs !== null ? legs.slice(0, usage.limits.maxLegs) : legs;
+    const warnings = [
+      `Extracted ${allowedLegs.length} legs from screenshot.`,
+      ...(allowedLegs.length < legs.length
+        ? [`Your ${usage.limits.label} plan supports up to ${usage.limits.maxLegs} legs per slip. Extra legs were removed.`]
+        : []),
+    ];
+
     const nextUsage = {
       ...usage,
       ocrUsed: usage.ocrUsed + 1,
@@ -159,8 +172,8 @@ Do not include markdown fences or extra commentary.`;
       success: true,
       method: 'paste-parser',
       sourceBookmaker: bookmaker,
-      legs,
-      warnings: [`Extracted ${legs.length} legs from screenshot.`],
+      legs: allowedLegs,
+      warnings,
       extractedAt: nowIso,
       usage: nextUsage,
     });

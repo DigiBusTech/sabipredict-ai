@@ -59,7 +59,7 @@ export default function RemixWorkbench({
   const [baseLegs, setBaseLegs] = useState<BetLeg[]>([]);
 
   // Remix & Filter state
-  const [splitCount, setSplitCount] = useState<1 | 2 | 3>(2);
+  const [requestedSplitCount, setRequestedSplitCount] = useState<1 | 2 | 3>(2);
   const [splitStrategy, setSplitStrategy] = useState<SplitStrategy>('balanced-odds');
   const [stakePerTicket, setStakePerTicket] = useState<number>(1000);
   const [trimOptions, setTrimOptions] = useState<TrimFilterOptions>({});
@@ -72,6 +72,12 @@ export default function RemixWorkbench({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bridgeTicket, setBridgeTicket] = useState<GeneratedBookmakerTicket | null>(null);
   const [usage, setUsage] = useState<UsageSnapshot | null>(null);
+  const remixUnavailable = usage !== null && !usage.limits.features.remix_studio;
+  const ocrUnavailable = usage !== null && !usage.limits.features.screenshot_ocr;
+  const splitCount =
+    usage && requestedSplitCount > usage.limits.maxSplits
+      ? usage.limits.maxSplits
+      : requestedSplitCount;
 
   useEffect(() => {
     fetch('/api/remix/usage')
@@ -95,7 +101,7 @@ export default function RemixWorkbench({
           setSourceBookmaker(t.targetBookmaker);
           setTargetBookmaker(t.targetBookmaker);
           setBaseLegs(t.legs);
-          setSplitCount(1);
+          setRequestedSplitCount(1);
           setGeneratedTickets([t]);
           setExtractedAt(t.generatedAt);
           setExtractWarnings([`Loaded shared SabiRemix ticket ${t.sabiremixCode}.`]);
@@ -236,9 +242,14 @@ export default function RemixWorkbench({
         }),
       });
       const data = await res.json();
+      if (data.usage) setUsage(data.usage);
       if (res.ok && data.tickets) {
         setGeneratedTickets(data.tickets);
+      } else {
+        setExtractWarnings([data.error || 'Ticket generation failed.']);
       }
+    } catch {
+      setExtractWarnings(['Network error while generating tickets. Please try again.']);
     } finally {
       setGenerating(false);
     }
@@ -285,8 +296,11 @@ export default function RemixWorkbench({
                   : `${usage.ocrUsed}/${usage.limits.dailyOcr}`}
               </strong>
             </span>
+            <span className="text-slate-400">
+              Max Splits: <strong className="text-slate-200 font-mono">{usage.limits.maxSplits}</strong>
+            </span>
           </div>
-          {usage.tier !== 'vip' && usage.tier !== 'admin' && (
+          {(usage.tier !== 'vip' && usage.tier !== 'admin' || remixUnavailable) && (
             <div className="flex items-center gap-2 shrink-0">
               {usage.tier === 'visitor' && (
                 <Link
@@ -307,6 +321,11 @@ export default function RemixWorkbench({
           )}
         </div>
       )}
+      {remixUnavailable && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
+          Remix Studio is locked on your current plan. Choose a plan with Remix Studio access to use these tools.
+        </div>
+      )}
 
       {/* Step 1: Import Slip */}
       <section className="rounded-2xl border border-[#1C2541] bg-[#111C38]/90 p-5 sm:p-6 shadow-xl">
@@ -325,7 +344,7 @@ export default function RemixWorkbench({
             <button
               type="button"
               onClick={() => handleExtract('sample')}
-              disabled={loadingExtract}
+              disabled={loadingExtract || remixUnavailable}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#3A506B] bg-[#1C2541] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/60 hover:text-white transition cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
@@ -334,7 +353,7 @@ export default function RemixWorkbench({
             <button
               type="button"
               onClick={() => handleExtract('ai-predictions')}
-              disabled={loadingExtract}
+              disabled={loadingExtract || remixUnavailable || (usage !== null && !usage.limits.features.predictions)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#3A506B] bg-[#0B132B] px-3 py-2 text-xs font-semibold text-[#48CAE4] hover:border-[#48CAE4] transition cursor-pointer"
             >
               Import Today&apos;s AI Picks
@@ -376,6 +395,7 @@ export default function RemixWorkbench({
           <button
             type="button"
             onClick={() => setInputMode('code')}
+            disabled={remixUnavailable}
             className={`px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'code'
                 ? 'border-emerald-400 text-emerald-300'
@@ -387,6 +407,7 @@ export default function RemixWorkbench({
           <button
             type="button"
             onClick={() => setInputMode('paste')}
+            disabled={remixUnavailable}
             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'paste'
                 ? 'border-emerald-400 text-emerald-300'
@@ -399,6 +420,7 @@ export default function RemixWorkbench({
           <button
             type="button"
             onClick={() => setInputMode('ocr')}
+            disabled={remixUnavailable || ocrUnavailable}
             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'ocr'
                 ? 'border-emerald-400 text-emerald-300'
@@ -467,7 +489,7 @@ export default function RemixWorkbench({
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={handleImageUpload}
-                disabled={loadingExtract}
+                disabled={loadingExtract || remixUnavailable || ocrUnavailable}
                 className="hidden"
               />
             </label>
@@ -582,15 +604,15 @@ export default function RemixWorkbench({
                   </label>
                   <div className="grid grid-cols-3 gap-1">
                     {([1, 2, 3] as const).map((n) => {
-                      const lockedByTier = n === 3 && usage?.limits.maxSplits === 2;
+                      const lockedByTier = usage !== null && n > usage.limits.maxSplits;
                       return (
                         <button
                           key={n}
                           type="button"
                           disabled={lockedByTier}
-                          title={lockedByTier ? 'Sign up free or upgrade to VIP to split into 3 slips' : undefined}
+                          title={lockedByTier ? `Your plan supports up to ${usage?.limits.maxSplits} slip${usage?.limits.maxSplits === 1 ? '' : 's'}` : undefined}
                           onClick={() => {
-                            setSplitCount(n);
+                            setRequestedSplitCount(n);
                             setGeneratedTickets(null);
                           }}
                           className={`rounded-lg py-1.5 text-xs font-bold border transition ${
@@ -730,7 +752,7 @@ export default function RemixWorkbench({
               <button
                 type="button"
                 onClick={handleGenerateTarget}
-                disabled={generating || remixedTickets.length === 0}
+                disabled={generating || remixedTickets.length === 0 || remixUnavailable}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-emerald-500 to-[#48CAE4] px-4 py-3 text-sm font-black text-[#0B132B] hover:opacity-95 disabled:opacity-50 transition cursor-pointer"
               >
                 <Layers className="h-4 w-4" />

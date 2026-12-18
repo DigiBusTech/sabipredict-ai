@@ -1,5 +1,9 @@
 import { cookies } from 'next/headers';
-import type { UserProfile } from '@/lib/types';
+import type { PlanFeatureFlags, UserProfile } from '@/lib/types';
+import {
+  getDefaultPlanEntitlements,
+  getUserPlanEntitlements,
+} from '@/lib/plan-entitlements';
 
 export type UsageTier = 'visitor' | 'free' | 'vip' | 'admin';
 
@@ -9,8 +13,9 @@ export interface TierLimits {
   dailyRemixes: number | null; // null = unlimited
   dailyOcr: number | null;     // null = unlimited
   maxLegs: number | null;      // null = unlimited
-  maxSplits: 2 | 3;
+  maxSplits: 1 | 2 | 3;
   vipPredictions: boolean;
+  features: PlanFeatureFlags;
 }
 
 export interface UsageSnapshot {
@@ -28,60 +33,40 @@ const COOKIE_NAME = 'sabiremix_usage';
 export function resolveUserTier(profile?: UserProfile | null): UsageTier {
   if (!profile) return 'visitor';
   if (profile.role === 'admin') return 'admin';
-  if (profile.role === 'vip_user' && profile.subscription_status === 'active') {
+  if (
+    (profile.role === 'vip_user' || profile.subscription_tier === 'vip') &&
+    profile.subscription_status === 'active' &&
+    (!profile.vip_until || new Date(profile.vip_until).getTime() > Date.now())
+  ) {
     return 'vip';
   }
   return 'free';
 }
 
-export function getTierLimits(tier: UsageTier): TierLimits {
-  switch (tier) {
-    case 'admin':
-      return {
-        tier: 'admin',
-        label: 'Admin Unlimited',
-        dailyRemixes: null,
-        dailyOcr: null,
-        maxLegs: null,
-        maxSplits: 3,
-        vipPredictions: true,
-      };
-    case 'vip':
-      return {
-        tier: 'vip',
-        label: 'VIP Pro',
-        dailyRemixes: null,
-        dailyOcr: null,
-        maxLegs: null,
-        maxSplits: 3,
-        vipPredictions: true,
-      };
-    case 'free':
-      return {
-        tier: 'free',
-        label: 'Free Member',
-        dailyRemixes: 10,
-        dailyOcr: 1,
-        maxLegs: 25,
-        maxSplits: 3,
-        vipPredictions: false,
-      };
-    default:
-      return {
-        tier: 'visitor',
-        label: 'Guest Visitor',
-        dailyRemixes: 3,
-        dailyOcr: 0,
-        maxLegs: 12,
-        maxSplits: 2,
-        vipPredictions: false,
-      };
-  }
+export function getTierLimits(tier: UsageTier, profile?: UserProfile | null): TierLimits {
+  const defaultKind = tier === 'visitor' ? 'visitor' : tier === 'free' ? 'free' : 'paid';
+  const entitlements = profile
+    ? getUserPlanEntitlements(profile)
+    : getDefaultPlanEntitlements(defaultKind);
+  const label = {
+    visitor: 'Guest Visitor',
+    free: 'Free Member',
+    vip: 'VIP Pro',
+    admin: 'Admin Unlimited',
+  }[tier];
+
+  return {
+    tier,
+    label,
+    ...entitlements.limits,
+    vipPredictions: entitlements.features.vip_lounge,
+    features: entitlements.features,
+  };
 }
 
 export async function getUsageSnapshot(profile?: UserProfile | null): Promise<UsageSnapshot> {
   const tier = resolveUserTier(profile);
-  const limits = getTierLimits(tier);
+  const limits = getTierLimits(tier, profile);
   const today = new Date().toISOString().split('T')[0];
 
   let remixesUsed = 0;

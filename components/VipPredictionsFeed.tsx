@@ -13,12 +13,14 @@ export default function VipPredictionsFeed({
   todayStr,
   tomorrowStr,
   isVipMember,
+  canViewAnalytics,
 }: {
   initialDate: string;
   yesterdayStr: string;
   todayStr: string;
   tomorrowStr: string;
   isVipMember: boolean;
+  canViewAnalytics: boolean;
 }) {
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [snapshot, setSnapshot] = useState<{ date: string; predictions: Prediction[] } | null>(null);
@@ -72,9 +74,9 @@ export default function VipPredictionsFeed({
         <>
         {featuredPrediction && <section aria-labelledby="vip-featured-pick" className="space-y-3">
           <div className="flex flex-wrap items-center gap-2"><Trophy className="h-5 w-5 text-amber-300" /><h2 id="vip-featured-pick" className="text-sm font-black text-white">{t('vip.topPick')}</h2><span className="rounded-md border border-amber-400/25 bg-amber-400/10 px-2 py-1 text-[9px] font-bold text-amber-200">{t('vip.topPickBadge')}</span></div>
-          <div className="max-w-2xl"><PredictionCard prediction={featuredPrediction} isVipMember={isVipMember} /></div>
+          <div className="max-w-2xl"><PredictionCard prediction={featuredPrediction} isVipMember={isVipMember} canViewAnalytics={canViewAnalytics} /></div>
         </section>}
-        {remainingPredictions.length > 0 && <section className="space-y-3"><h2 className="text-sm font-black text-white">{t('vip.title')}</h2><div className="grid grid-cols-1 gap-4 md:grid-cols-2">{remainingPredictions.map((prediction) => <PredictionCard key={prediction.id} prediction={prediction} isVipMember={isVipMember} />)}</div></section>}
+        {remainingPredictions.length > 0 && <section className="space-y-3"><h2 className="text-sm font-black text-white">{t('vip.title')}</h2><div className="grid grid-cols-1 gap-4 md:grid-cols-2">{remainingPredictions.map((prediction) => <PredictionCard key={prediction.id} prediction={prediction} isVipMember={isVipMember} canViewAnalytics={canViewAnalytics} />)}</div></section>}
         </>
       )}
     </section>

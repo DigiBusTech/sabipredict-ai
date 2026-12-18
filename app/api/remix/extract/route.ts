@@ -3,7 +3,7 @@ import { BOOKMAKERS, getSampleSlipLegs } from '@/lib/bookmakers';
 import { parseSlipText } from '@/lib/remix-engine';
 import type { BetLeg, BookmakerId, ExtractionResult } from '@/lib/remix-types';
 import { getCurrentUserProfile, getPredictions } from '@/lib/db';
-import { buildUsageCookieHeader, getUsageSnapshot } from '@/lib/usage-limits';
+import { getUsageSnapshot } from '@/lib/usage-limits';
 
 async function tryExtractSportyBet(code: string): Promise<{ legs: BetLeg[]; warnings: string[] } | null> {
   const cleanCode = code.trim().toUpperCase();
@@ -89,13 +89,24 @@ export async function POST(req: NextRequest) {
     const profile = await getCurrentUserProfile();
     const usage = await getUsageSnapshot(profile);
 
+    if (!usage.limits.features.remix_studio) {
+      return NextResponse.json(
+        { error: 'Your current plan does not include Remix Studio.', upgradeRequired: true, usage },
+        { status: 403 }
+      );
+    }
+
+    if (mode === 'ai-predictions' && !usage.limits.features.predictions) {
+      return NextResponse.json(
+        { error: 'Your current plan does not include predictions.', upgradeRequired: true, usage },
+        { status: 403 }
+      );
+    }
+
     if (mode !== 'sample' && usage.remixesRemaining !== null && usage.remixesRemaining <= 0) {
       return NextResponse.json(
         {
-          error:
-            usage.tier === 'visitor'
-              ? 'Guest daily limit reached (3/3 remixes). Sign up free for 10/day or upgrade to VIP Pro for unlimited remixes.'
-              : 'Free daily limit reached (10/10 remixes). Upgrade to VIP Pro for unlimited remixes and VIP predictions.',
+          error: `${usage.limits.label} daily remix limit reached. Upgrade your plan for a higher limit.`,
           upgradeRequired: true,
           usage,
         },
@@ -103,28 +114,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const respondWithUsage = (payload: ExtractionResult, countUsage = false) => {
-      const nextUsage = countUsage
-        ? {
-            ...usage,
-            remixesUsed: usage.remixesUsed + 1,
-            remixesRemaining:
-              usage.limits.dailyRemixes === null
-                ? null
-                : Math.max(0, usage.limits.dailyRemixes - (usage.remixesUsed + 1)),
-          }
-        : usage;
-
+    const respondWithUsage = (payload: ExtractionResult) => {
       const trimmedLegs =
-        nextUsage.limits.maxLegs !== null && payload.legs.length > nextUsage.limits.maxLegs
-          ? payload.legs.slice(0, nextUsage.limits.maxLegs)
+        usage.limits.maxLegs !== null && payload.legs.length > usage.limits.maxLegs
+          ? payload.legs.slice(0, usage.limits.maxLegs)
           : payload.legs;
 
       const extraWarnings =
-        nextUsage.limits.maxLegs !== null && payload.legs.length > nextUsage.limits.maxLegs
+        usage.limits.maxLegs !== null && payload.legs.length > usage.limits.maxLegs
           ? [
               ...payload.warnings,
-              `Your ${nextUsage.limits.label} plan supports up to ${nextUsage.limits.maxLegs} legs per slip (truncated from ${payload.legs.length}). Upgrade to VIP Pro for unlimited legs.`,
+              `Your ${usage.limits.label} plan supports up to ${usage.limits.maxLegs} legs per slip (truncated from ${payload.legs.length}).`,
             ]
           : payload.warnings;
 
@@ -132,24 +132,14 @@ export async function POST(req: NextRequest) {
         ...payload,
         legs: trimmedLegs,
         warnings: extraWarnings,
-        usage: nextUsage,
+        usage,
       });
 
-      if (countUsage) {
-        const cookie = buildUsageCookieHeader(nextUsage);
-        res.cookies.set(cookie.name, cookie.value, {
-          httpOnly: true,
-          sameSite: 'lax',
-          path: '/',
-          maxAge: cookie.maxAge,
-        });
-      }
       return res;
     };
 
     if (mode === 'sample') {
-      return respondWithUsage(
-        {
+      return respondWithUsage({
           success: true,
           method: 'sample',
           sourceBookmaker: bookmaker,
@@ -157,8 +147,7 @@ export async function POST(req: NextRequest) {
           legs: getSampleSlipLegs(bookmaker),
           warnings: ['Loaded 10-leg sample ticket for instant testing.'],
           extractedAt: nowIso,
-        },
-        false
+        }
       );
     }
 
@@ -194,16 +183,14 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      return respondWithUsage(
-        {
+      return respondWithUsage({
           success: true,
           method: 'ai-predictions',
           sourceBookmaker: bookmaker,
           legs,
           warnings: [`Imported ${legs.length} approved AI picks from today's feed.`],
           extractedAt: nowIso,
-        },
-        true
+        }
       );
     }
 
@@ -226,16 +213,14 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      return respondWithUsage(
-        {
+      return respondWithUsage({
           success: true,
           method: 'paste-parser',
           sourceBookmaker: bookmaker,
           legs,
           warnings: [],
           extractedAt: nowIso,
-        },
-        true
+        }
       );
     }
 
@@ -247,8 +232,7 @@ export async function POST(req: NextRequest) {
     if (bookmaker === 'sportybet') {
       const sportyResult = await tryExtractSportyBet(bookingCode);
       if (sportyResult && sportyResult.legs.length > 0) {
-        return respondWithUsage(
-          {
+        return respondWithUsage({
             success: true,
             method: 'bookmaker-api',
             sourceBookmaker: 'sportybet',
@@ -256,8 +240,7 @@ export async function POST(req: NextRequest) {
             legs: sportyResult.legs,
             warnings: sportyResult.warnings,
             extractedAt: nowIso,
-          },
-          true
+          }
         );
       }
     }

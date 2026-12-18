@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { updatePrediction, getPredictionById } from '@/lib/db';
+import { getCurrentUserProfile, updatePrediction, getPredictionById } from '@/lib/db';
 import { PredictionStatus, PredictionTier } from '@/lib/types';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 export async function GET(
   req: NextRequest,
@@ -8,10 +9,20 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const entitlements = getUserPlanEntitlements(await getCurrentUserProfile());
     const prediction = await getPredictionById(id);
 
     if (!prediction) {
       return NextResponse.json({ success: false, error: 'Prediction not found' }, { status: 404 });
+    }
+    if (
+      (prediction.tier === 'vip' && !entitlements.features.vip_lounge) ||
+      (prediction.tier === 'free' && !entitlements.features.predictions)
+    ) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include access to this prediction.', upgradeRequired: true },
+        { status: 403 }
+      );
     }
 
     return NextResponse.json({ success: true, data: prediction });

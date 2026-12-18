@@ -6,6 +6,27 @@ export type SubscriptionTier = 'free' | 'vip';
 export type BillingInterval = 'weekly' | 'monthly' | 'yearly' | 'lifetime';
 export type VipPlanTier = 'free' | 'standard' | 'gold' | 'platinum';
 
+export type PlanFeatureKey =
+  | 'remix_studio'
+  | 'screenshot_ocr'
+  | 'predictions'
+  | 'vip_lounge'
+  | 'match_analytics'
+  | 'affiliate_dashboard'
+  | 'ad_free';
+
+export type PlanFeatureFlags = Record<PlanFeatureKey, boolean>;
+
+export interface PlanEntitlements {
+  features: PlanFeatureFlags;
+  limits: {
+    dailyRemixes: number | null;
+    dailyOcr: number | null;
+    maxLegs: number | null;
+    maxSplits: 1 | 2 | 3;
+  };
+}
+
 export interface UserProfile {
   id: string; // References auth.users(id)
   email: string;
@@ -18,6 +39,8 @@ export interface UserProfile {
   updated_at: string;
   vip_until?: string | null;
   current_plan_id?: string | null;
+  current_plan_name?: string;
+  plan_entitlements?: PlanEntitlements;
 
 }
 
@@ -178,6 +201,7 @@ export interface SubscriptionPlan {
   tier?: VipPlanTier;
   translations?: Partial<Record<Locale, { name?: string; features?: string[] }>>;
   features: string[];
+  entitlements?: PlanEntitlements;
   is_active: boolean;
   created_at?: string;
 }

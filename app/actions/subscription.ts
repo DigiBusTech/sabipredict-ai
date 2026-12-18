@@ -10,6 +10,11 @@ import {
 import { getCurrentUser } from './auth';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { SubscriptionPlan, PaymentGatewaySettings } from '@/lib/types';
+import {
+  getPlanDefaultsKind,
+  isValidPlanEntitlements,
+  normalizePlanEntitlements,
+} from '@/lib/plan-entitlements';
 
 export async function createCheckoutSessionAction(planId: string, providerOverride?: string) {
   const { user } = await getCurrentUser();
@@ -256,10 +261,31 @@ export async function saveSubscriptionPlanAction(plan: SubscriptionPlan) {
     return { success: false, error: 'Plan details are invalid.' };
   }
 
-  const success = await upsertSubscriptionPlan(plan);
+  const entitlements = normalizePlanEntitlements(
+    plan.entitlements,
+    getPlanDefaultsKind(plan.tier)
+  );
+  if (!isValidPlanEntitlements(entitlements)) {
+    return { success: false, error: 'Plan features or usage limits are invalid.' };
+  }
+
+  const success = await upsertSubscriptionPlan({ ...plan, entitlements });
+  if (!success) {
+    return {
+      success: false,
+      error: 'Plan could not be saved. Check the subscription plan migration and database logs.',
+    };
+  }
   revalidatePath('/admin');
   revalidatePath('/pricing');
-  return { success };
+  revalidatePath('/');
+  revalidatePath('/account');
+  revalidatePath('/account/billing');
+  revalidatePath('/remix');
+  revalidatePath('/predictions');
+  revalidatePath('/vip');
+  revalidatePath('/vip/affiliate');
+  return { success: true };
 }
 
 export async function deleteSubscriptionPlanAction(id: string) {
@@ -271,5 +297,12 @@ export async function deleteSubscriptionPlanAction(id: string) {
   const success = await deleteSubscriptionPlan(id);
   revalidatePath('/admin');
   revalidatePath('/pricing');
+  revalidatePath('/');
+  revalidatePath('/account');
+  revalidatePath('/account/billing');
+  revalidatePath('/remix');
+  revalidatePath('/predictions');
+  revalidatePath('/vip');
+  revalidatePath('/vip/affiliate');
   return { success };
 }

@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import DateSelectorBar from './DateSelectorBar';
 import PredictionCard from './PredictionCard';
 import StatsSummary from './StatsSummary';
 import WinningTicketsSection from './WinningTicketsSection';
 import { Prediction, UserProfile } from '@/lib/types';
 import { Sparkles, RefreshCw } from 'lucide-react';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 interface PredictionsFeedProps {
   initialDate: string;
@@ -29,17 +31,25 @@ export default function PredictionsFeed({
   const [tierFilter, setTierFilter] = useState<'all' | 'free' | 'vip'>('all');
   const [leagueFilter, setLeagueFilter] = useState<string>('all');
 
-  const isVip = userProfile?.role === 'vip_user' || userProfile?.role === 'admin';
+  const entitlements = getUserPlanEntitlements(userProfile);
+  const isVip = entitlements.features.vip_lounge;
+  const canAccessPredictions =
+    entitlements.features.predictions || entitlements.features.vip_lounge;
 
   useEffect(() => {
     let isMounted = true;
     async function loadData() {
+      if (!canAccessPredictions) {
+        setPredictions([]);
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       try {
         const res = await fetch(`/api/predictions?date=${selectedDate}&status=approved`);
         const json = await res.json();
-        if (isMounted && json.success) {
-          setPredictions(json.data);
+        if (isMounted) {
+          setPredictions(res.ok && json.success ? json.data : []);
         }
       } catch (err) {
         console.error('Failed to load predictions:', err);
@@ -49,7 +59,7 @@ export default function PredictionsFeed({
     }
     loadData();
     return () => { isMounted = false; };
-  }, [selectedDate]);
+  }, [selectedDate, canAccessPredictions]);
 
   const leagues = Array.from(
     new Set(predictions.map((p) => p.league).filter(Boolean))
@@ -79,6 +89,19 @@ export default function PredictionsFeed({
       />
 
       <WinningTicketsSection selectedDate={selectedDate} yesterdayStr={yesterdayStr} userProfile={userProfile} />
+
+      {!canAccessPredictions && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-center text-sm text-amber-200">
+          Predictions are locked on your current plan. Choose a plan with Predictions or VIP Lounge access to view them.
+          <div className="mt-3"><Link href="/pricing" className="font-bold underline">View plans</Link></div>
+        </div>
+      )}
+
+      {canAccessPredictions && tierFilter === 'vip' && !isVip && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-center text-xs text-amber-200">
+          VIP predictions require a plan with VIP Lounge access. <Link href="/pricing" className="font-bold underline">View plans</Link>
+        </div>
+      )}
 
       <StatsSummary predictions={filtered} dateLabel={dateLabel} />
 
@@ -131,7 +154,7 @@ export default function PredictionsFeed({
         </div>
       </div>
 
-      {loading ? (
+      {!canAccessPredictions ? null : loading ? (
         <div className="py-20 text-center">
           <RefreshCw className="h-7 w-7 animate-spin mx-auto text-[#48CAE4] mb-2" />
           <p className="text-xs text-slate-400">Fetching live database predictions for {selectedDate}...</p>
@@ -150,6 +173,7 @@ export default function PredictionsFeed({
               key={p.id}
               prediction={p}
               isVipMember={isVip}
+              canViewAnalytics={entitlements.features.match_analytics}
             />
           ))}
         </div>

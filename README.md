@@ -125,6 +125,7 @@ CRON_SECRET=sabipredict_secret_token_12345
    - Open your [Supabase Dashboard](https://supabase.com).
    - Go to **SQL Editor** -> run the contents of `supabase/schema.sql`.
    - For an existing database, apply each unapplied SQL file in `supabase/migrations/` in filename order. This repository does not apply migrations to the live project automatically.
+   - To enable plan-based features and usage caps, apply `supabase/migrations/20261218170000_dynamic_plan_entitlements.sql`, then run `supabase/seed_remix_plans.sql` once to initialize the four Free/VIP Pro plans. The seed file updates those four plans when rerun.
    - Run the contents of `supabase/seed.sql` to populate sample fixtures, past settled outcomes, and blog posts.
 
 3. **Grant Admin Role to Your Account**:

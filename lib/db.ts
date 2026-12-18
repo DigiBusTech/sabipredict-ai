@@ -15,6 +15,13 @@ import {
   PendingSubscriptionStatus
 } from './types';
 import { Locale } from '@/lib/i18n/types';
+import {
+  getDefaultPlanEntitlements,
+  getPlanDefaultsKind,
+  getPlanEntitlements,
+  getPlanFeatureLabels,
+  normalizePlanEntitlements,
+} from '@/lib/plan-entitlements';
 import { 
   sendSubscriptionApprovedEmail, 
   sendSubscriptionRejectedEmail 
@@ -66,7 +73,7 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
     }
 
     if (profile) {
-      return profile as UserProfile;
+      return attachPlanEntitlements(profile as UserProfile);
     }
 
     // Auto-heal missing profile row (respecting auth metadata role if set)
@@ -103,7 +110,7 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
       // ignore if profiles table isn't ready
     }
 
-    return fallbackProfile;
+    return attachPlanEntitlements(fallbackProfile);
   } catch (error) {
     console.error('Error fetching current user profile:', error);
     return null;
@@ -119,7 +126,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
       .eq('id', userId)
       .single();
 
-    return (profile as UserProfile) || null;
+    return profile ? attachPlanEntitlements(profile as UserProfile) : null;
   } catch (error) {
     console.error('Error fetching user profile:', error);
     return null;
@@ -597,11 +604,18 @@ export async function getSubscriptionPlans(
       console.error('getSubscriptionPlans error:', error.message);
       return [];
     }
-    return ((data as SubscriptionPlan[]) || []).map((plan) => ({
-      ...plan,
-      name: plan.translations?.[locale]?.name || plan.name,
-      features: plan.translations?.[locale]?.features || plan.features,
-    }));
+    return ((data as SubscriptionPlan[]) || []).map((plan) => {
+      const entitlements = normalizePlanEntitlements(
+        plan.entitlements,
+        getPlanDefaultsKind(plan.tier)
+      );
+      return {
+        ...plan,
+        entitlements,
+        name: plan.translations?.[locale]?.name || plan.name,
+        features: getPlanFeatureLabels(entitlements, locale),
+      };
+    });
   } catch (error) {
     console.error(
       'getSubscriptionPlans exception:',
@@ -614,14 +628,64 @@ export async function getSubscriptionPlans(
 export async function upsertSubscriptionPlan(plan: SubscriptionPlan): Promise<boolean> {
   try {
     const supabase = createAdminClient();
+    const entitlements = normalizePlanEntitlements(
+      plan.entitlements,
+      getPlanDefaultsKind(plan.tier)
+    );
     const { error } = await supabase
       .from('subscription_plans')
-      .upsert(plan, { onConflict: 'id' });
+      .upsert(
+        {
+          ...plan,
+          entitlements,
+          features: getPlanFeatureLabels(entitlements, 'en'),
+        },
+        { onConflict: 'id' }
+      );
 
+    if (error) console.error('upsertSubscriptionPlan error:', error.message);
     return !error;
-  } catch {
+  } catch (error) {
+    console.error(
+      'upsertSubscriptionPlan exception:',
+      error instanceof Error ? error.message : error
+    );
     return false;
   }
+}
+
+async function attachPlanEntitlements(profile: UserProfile): Promise<UserProfile> {
+  if (profile.role === 'admin') {
+    return {
+      ...profile,
+      current_plan_name: 'Admin',
+      plan_entitlements: getDefaultPlanEntitlements('admin'),
+    };
+  }
+
+  const activeVip =
+    profile.role === 'vip_user' &&
+    profile.subscription_status === 'active' &&
+    (!profile.vip_until || new Date(profile.vip_until).getTime() > Date.now());
+  const plans = await getSubscriptionPlans('en');
+  const currentPlan = plans.find((plan) => plan.id === profile.current_plan_id);
+  const selectedPlan =
+    activeVip
+      ? currentPlan?.tier === 'free'
+        ? undefined
+        : currentPlan
+      : currentPlan?.tier === 'free'
+        ? currentPlan
+        : plans.find((plan) => plan.tier === 'free' && plan.is_active);
+
+  const fallbackKind = activeVip ? 'paid' : 'free';
+  return {
+    ...profile,
+    current_plan_name: selectedPlan?.name || (activeVip ? 'VIP Member' : 'Free Member'),
+    plan_entitlements: selectedPlan
+      ? getPlanEntitlements(selectedPlan)
+      : getDefaultPlanEntitlements(fallbackKind),
+  };
 }
 
 export async function deleteSubscriptionPlan(id: string): Promise<boolean> {

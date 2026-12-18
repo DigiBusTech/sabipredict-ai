@@ -1,6 +1,7 @@
 import React from 'react';
 import Script from 'next/script';
 import type { AdSettings, UserProfile } from '@/lib/types';
+import { getUserPlanEntitlements, hasActiveVipSubscription } from '@/lib/plan-entitlements';
 
 export default function AdSenseScript({
   adSettings,
@@ -15,9 +16,10 @@ export default function AdSenseScript({
 
   const isVip =
     userProfile?.role === 'admin' ||
-    (userProfile?.role === 'vip_user' && userProfile?.subscription_status === 'active');
+    hasActiveVipSubscription(userProfile);
 
-  if (adSettings.hide_for_vip && isVip) {
+  const adFree = getUserPlanEntitlements(userProfile).features.ad_free;
+  if ((adSettings.hide_for_vip && isVip) || adFree) {
     return null;
   }
 

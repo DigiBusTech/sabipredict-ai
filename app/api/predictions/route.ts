@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPredictions, insertPredictions } from '@/lib/db';
+import { getCurrentUserProfile, getPredictions, insertPredictions } from '@/lib/db';
 import { PredictionStatus, PredictionTier } from '@/lib/types';
 import { getRequestLocale } from '@/lib/i18n/server';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 export async function GET(req: NextRequest) {
   try {
@@ -9,8 +10,46 @@ export async function GET(req: NextRequest) {
     const date = searchParams.get('date') || undefined;
     const status = (searchParams.get('status') as PredictionStatus | 'all') || 'approved';
     const tier = (searchParams.get('tier') as PredictionTier | 'all') || 'all';
+    const profile = await getCurrentUserProfile();
+    const entitlements = getUserPlanEntitlements(profile);
+    const canViewFree = entitlements.features.predictions;
+    const canViewVip = entitlements.features.vip_lounge;
 
-    const predictions = await getPredictions({ date, status, tier, locale: await getRequestLocale() });
+    if (!canViewFree && !canViewVip) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include predictions.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+
+    if (tier === 'vip' && !canViewVip) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include VIP Lounge access.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+    if (tier === 'free' && !canViewFree) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include free predictions.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+
+    const allowedTier =
+      tier === 'all'
+        ? canViewFree && canViewVip
+          ? 'all'
+          : canViewVip
+            ? 'vip'
+            : 'free'
+        : tier;
+
+    const predictions = await getPredictions({
+      date,
+      status,
+      tier: allowedTier,
+      locale: await getRequestLocale(),
+    });
 
     return NextResponse.json({
       success: true,

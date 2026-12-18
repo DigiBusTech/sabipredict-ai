@@ -3,6 +3,8 @@ import { BOOKMAKERS, translateLegForBookmaker } from '@/lib/bookmakers';
 import { calculateCombinedOdds, generateSabiRemixCode } from '@/lib/remix-engine';
 import { saveRemixedTicket } from '@/lib/remix-db';
 import type { BetLeg, BookmakerId, GeneratedBookmakerTicket } from '@/lib/remix-types';
+import { getCurrentUserProfile } from '@/lib/db';
+import { buildUsageCookieHeader, getUsageSnapshot } from '@/lib/usage-limits';
 
 interface IncomingTicket {
   id: string;
@@ -63,15 +65,58 @@ export async function POST(req: NextRequest) {
     const stake = Number(body?.stakePerTicket) > 0 ? Number(body.stakePerTicket) : 1000;
     const tickets = (body?.tickets as IncomingTicket[]) || [];
 
+    if (!Array.isArray(tickets) || tickets.length === 0 || tickets.some((ticket) => !ticket || !Array.isArray(ticket.legs))) {
+      return NextResponse.json({ error: 'No valid tickets provided to generate.' }, { status: 400 });
+    }
+
     if (!BOOKMAKERS[targetBookmaker]) {
       return NextResponse.json({ error: 'Invalid target bookmaker.' }, { status: 400 });
     }
-    if (!Array.isArray(tickets) || tickets.length === 0) {
-      return NextResponse.json({ error: 'No tickets provided to generate.' }, { status: 400 });
+
+    const profile = await getCurrentUserProfile();
+    const usage = await getUsageSnapshot(profile);
+    if (!usage.limits.features.remix_studio) {
+      return NextResponse.json(
+        { error: 'Your current plan does not include Remix Studio.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+    if (usage.remixesRemaining !== null && usage.remixesRemaining <= 0) {
+      return NextResponse.json(
+        { error: `${usage.limits.label} daily remix limit reached.`, upgradeRequired: true, usage },
+        { status: 429 }
+      );
+    }
+    if (tickets.length > usage.limits.maxSplits) {
+      return NextResponse.json(
+        {
+          error: `Your plan supports splitting into up to ${usage.limits.maxSplits} slips.`,
+          upgradeRequired: true,
+        },
+        { status: 403 }
+      );
+    }
+    const maxLegs = usage.limits.maxLegs;
+    if (maxLegs !== null && tickets.some((ticket) => ticket.legs.length > maxLegs)) {
+      return NextResponse.json(
+        {
+          error: `Your plan supports up to ${maxLegs} legs per slip.`,
+          upgradeRequired: true,
+        },
+        { status: 403 }
+      );
     }
 
     const bookie = BOOKMAKERS[targetBookmaker];
     const generatedAt = new Date().toISOString();
+    const nextUsage = {
+      ...usage,
+      remixesUsed: usage.remixesUsed + 1,
+      remixesRemaining:
+        usage.limits.dailyRemixes === null
+          ? null
+          : Math.max(0, usage.limits.dailyRemixes - (usage.remixesUsed + 1)),
+    };
 
     const results: GeneratedBookmakerTicket[] = await Promise.all(
       tickets.map(async (ticket) => {
@@ -126,12 +171,21 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       targetBookmaker,
       generatedAt,
       tickets: results,
+      usage: nextUsage,
     });
+    const cookie = buildUsageCookieHeader(nextUsage);
+    response.cookies.set(cookie.name, cookie.value, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: cookie.maxAge,
+    });
+    return response;
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to generate remixed tickets.' },

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import type { AdSettings, UserProfile } from '@/lib/types';
+import { getUserPlanEntitlements, hasActiveVipSubscription } from '@/lib/plan-entitlements';
 
 type SlotKey =
   | 'home_top'
@@ -23,9 +24,10 @@ export default function AdSlotBanner({
 }) {
   const isVip =
     userProfile?.role === 'admin' ||
-    (userProfile?.role === 'vip_user' && userProfile?.subscription_status === 'active');
+    hasActiveVipSubscription(userProfile);
 
-  const hideForVip = Boolean(adSettings?.hide_for_vip && isVip);
+  const adFree = getUserPlanEntitlements(userProfile).features.ad_free;
+  const hideForVip = Boolean((adSettings?.hide_for_vip && isVip) || adFree);
   const slotId = adSettings?.slots?.[slotKey]?.trim();
   const hasAdSense = Boolean(adSettings?.adsense_enabled && adSettings.adsense_client_id?.trim() && slotId);
   const hasCustomBanner = Boolean(

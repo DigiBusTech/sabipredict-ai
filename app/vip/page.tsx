@@ -2,11 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import { Crown, Sparkles, CheckCircle2, Shield, Zap, Lock } from 'lucide-react';
 import { getCurrentUserProfile } from '@/lib/db';
-import { hasActiveVipMembership } from '@/lib/growth';
 import VipPredictionsFeed from '@/components/VipPredictionsFeed';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { getPageMetadata } from '@/lib/site-content';
 import { translations } from '@/lib/i18n/translations';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 export async function generateMetadata() {
   return getPageMetadata('/vip', await getRequestLocale(), {
@@ -19,7 +19,8 @@ export default async function VipLoungePage() {
   const [profile, locale] = await Promise.all([getCurrentUserProfile(), getRequestLocale()]);
   const copy = translations[locale].vip;
 
-  const isVip = profile?.role === 'admin' || (profile ? hasActiveVipMembership(profile) : false);
+  const entitlements = getUserPlanEntitlements(profile);
+  const isVip = entitlements.features.vip_lounge;
 
   const today = new Date();
   const yesterday = new Date(today);
@@ -85,6 +86,7 @@ export default async function VipLoungePage() {
         todayStr={todayStr}
         tomorrowStr={tomorrowStr}
         isVipMember={isVip}
+        canViewAnalytics={entitlements.features.match_analytics}
       />
     </div>
   );

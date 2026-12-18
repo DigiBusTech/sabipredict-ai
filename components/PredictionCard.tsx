@@ -14,9 +14,11 @@ import { useTranslation } from '@/lib/i18n/LanguageContext';
 export default function PredictionCard({
   prediction,
   isVipMember = false,
+  canViewAnalytics = isVipMember,
 }: {
   prediction: Prediction;
   isVipMember?: boolean;
+  canViewAnalytics?: boolean;
 }) {
   const [openAnalysis, setOpenAnalysis] = useState(false);
   const [openAnalytics, setOpenAnalytics] = useState(false);
@@ -168,9 +170,9 @@ export default function PredictionCard({
             <span className="flex items-center gap-1.5">
               <BarChart2 className="h-4 w-4 text-amber-400" />
               <span>{t('predictionCard.analytics')}</span>
-              {!isVipMember && (
+              {!canViewAnalytics && (
                 <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black text-amber-300 border border-amber-500/40">
-                  VIP
+                  LOCKED
                 </span>
               )}
             </span>
@@ -180,7 +182,7 @@ export default function PredictionCard({
           {openAnalytics && (
             <PredictionAnalytics
               prediction={prediction}
-              isVipMember={isVipMember}
+              isVipMember={canViewAnalytics}
             />
           )}
         </div>

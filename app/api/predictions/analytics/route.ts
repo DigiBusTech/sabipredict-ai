@@ -3,9 +3,18 @@ import { getPredictionById, getSystemSettings } from '@/lib/db';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { fetchMatchAnalytics, getEmptyAnalytics } from '@/lib/analytics-service';
 import { DataProviderSettings, Prediction } from '@/lib/types';
+import { getCurrentUserProfile } from '@/lib/db';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 export async function GET(req: NextRequest) {
   try {
+    if (!getUserPlanEntitlements(await getCurrentUserProfile()).features.match_analytics) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include match analytics.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     const fixtureId = searchParams.get('fixture_id');

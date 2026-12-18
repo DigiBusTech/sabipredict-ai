@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPredictionById, getSystemSettings } from '@/lib/db';
+import { getCurrentUserProfile, getPredictionById, getSystemSettings } from '@/lib/db';
 import { fetchMatchAnalytics, getEmptyAnalytics } from '@/lib/analytics-service';
 import { DataProviderSettings } from '@/lib/types';
+import { getUserPlanEntitlements } from '@/lib/plan-entitlements';
 
 export async function GET(
   req: NextRequest,
@@ -9,6 +10,14 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const profile = await getCurrentUserProfile();
+    if (!getUserPlanEntitlements(profile).features.match_analytics) {
+      return NextResponse.json(
+        { success: false, error: 'Your current plan does not include match analytics.', upgradeRequired: true },
+        { status: 403 }
+      );
+    }
+
     const prediction = await getPredictionById(id);
 
     if (!prediction) {

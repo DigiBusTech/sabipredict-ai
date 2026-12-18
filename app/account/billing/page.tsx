@@ -19,6 +19,7 @@ import type { PaymentGatewaySettings } from '@/lib/types';
 import { getRequestLocale } from '@/lib/i18n/server';
 import PricingClient from '@/components/PricingClient';
 import BillingCancelButton from '@/components/BillingCancelButton';
+import { hasActiveVipSubscription } from '@/lib/plan-entitlements';
 
 export const metadata = {
   title: 'Billing & Subscription | SabiRemix',
@@ -53,8 +54,7 @@ export default async function AccountBillingPage({
       )
     : [activeGateway];
   const isVipActive =
-    (profile.role === 'vip_user' || profile.role === 'admin') &&
-    profile.subscription_status === 'active';
+    profile.role === 'admin' || hasActiveVipSubscription(profile);
   const currentPlan = plans.find((p) => p.id === profile.current_plan_id);
 
   return (
@@ -115,7 +115,7 @@ export default async function AccountBillingPage({
           </div>
 
           <h2 className="text-lg sm:text-xl font-black text-white">
-            {currentPlan?.name || (isVipActive ? 'VIP Pro Membership' : 'Free Member Tier')}
+            {profile.current_plan_name || currentPlan?.name || (isVipActive ? 'VIP Membership' : 'Free Member Tier')}
           </h2>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">

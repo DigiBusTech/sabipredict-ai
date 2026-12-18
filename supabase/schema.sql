@@ -166,6 +166,7 @@ CREATE TABLE IF NOT EXISTS public.subscription_plans (
     tier TEXT NOT NULL DEFAULT 'standard' CHECK (tier IN ('free', 'standard', 'gold', 'platinum')),
     translations JSONB NOT NULL DEFAULT '{}'::jsonb,
     features JSONB NOT NULL DEFAULT '[]'::jsonb,
+    entitlements JSONB NOT NULL DEFAULT '{}'::jsonb,
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
@@ -869,6 +870,7 @@ CREATE TABLE IF NOT EXISTS public.subscription_plans (
     currency TEXT NOT NULL DEFAULT 'USD',
     interval TEXT NOT NULL DEFAULT 'monthly' CHECK (interval IN ('monthly', 'yearly', 'lifetime')),
     features JSONB NOT NULL DEFAULT '[]'::jsonb,
+    entitlements JSONB NOT NULL DEFAULT '{}'::jsonb,
     is_active BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
