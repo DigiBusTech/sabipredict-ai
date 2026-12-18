@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { 
   CheckSquare, BookOpen, Key, Cpu, CreditCard, LayoutDashboard,
   Palette, Bell, ShieldCheck, MessageSquareQuote, Users, Wallet, FileText, AlertTriangle
-  ,Megaphone, Search, MonitorPlay
+  ,Megaphone, Search, MonitorPlay, BarChart3, Headphones
 } from 'lucide-react';
 import { 
   Prediction, BlogPost, SportsmonksSettings, 
@@ -33,6 +33,8 @@ import AdminOverview from './AdminOverview';
 import ContentManagementTab from './ContentManagementTab';
 import SeoManagementTab from './SeoManagementTab';
 import AdvertsTab from './AdvertsTab';
+import TrafficAuditTab from './TrafficAuditTab';
+import SupportChatTab from './SupportChatTab';
 
 interface AdminDashboardClientProps {
   predictions: Prediction[];
@@ -92,7 +94,7 @@ export default function AdminDashboardClient({
   adSettings = null,
 }: AdminDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'predictions' | 'blog' | 'api' | 'ai' | 'plans' | 'branding' | 'reminders' | 'pending-payments' | 'winning-tickets' | 'testimonials' | 'affiliates' | 'appeals' | 'users' | 'policies' | 'content' | 'seo' | 'adverts'
+    'overview' | 'traffic-audit' | 'support-chats' | 'predictions' | 'blog' | 'api' | 'ai' | 'plans' | 'branding' | 'reminders' | 'pending-payments' | 'winning-tickets' | 'testimonials' | 'affiliates' | 'appeals' | 'users' | 'policies' | 'content' | 'seo' | 'adverts'
   >('overview');
 
   const pendingCount = predictions.filter((p) => p.status === 'pending').length;
@@ -103,6 +105,8 @@ export default function AdminDashboardClient({
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'traffic-audit', label: 'Traffic & Audit', icon: BarChart3 },
+    { id: 'support-chats', label: 'Support Chats', icon: Headphones },
     { id: 'predictions', label: 'Predictions Moderation', icon: CheckSquare, badge: pendingCount },
     { id: 'pending-payments', label: 'Subscription Approvals', icon: ShieldCheck, badge: pendingSubsCount },
     { id: 'winning-tickets', label: 'Winning Tickets', icon: ShieldCheck, badge: pendingTicketsCount },
@@ -158,6 +162,8 @@ export default function AdminDashboardClient({
 
       <main className="min-w-0">
         {activeTab === 'overview' && <AdminOverview users={managedUsers} predictions={predictions} payments={pendingSubscriptions} tickets={winningTickets} testimonials={testimonials} appeals={appeals} payouts={affiliatePayouts} posts={posts} asOf={asOf} />}
+        {activeTab === 'traffic-audit' && <TrafficAuditTab />}
+        {activeTab === 'support-chats' && <SupportChatTab />}
         {activeTab === 'predictions' && (
           <PredictionsTab
             predictions={predictions}

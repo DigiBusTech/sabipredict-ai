@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -12,6 +13,8 @@ import { getCurrentUserProfile, getSiteBranding, getSystemSettings } from '@/lib
 import { getPageMetadata } from '@/lib/site-content';
 import type { AdSettings } from '@/lib/types';
 import AdSenseScript from '@/components/ads/AdSenseScript';
+import VisitorTracker from '@/components/analytics/VisitorTracker';
+import LiveSupportWidget from '@/components/support/LiveSupportWidget';
 import AdSlotBanner from '@/components/ads/AdSlotBanner';
 
 export const dynamic = 'force-dynamic';
@@ -99,6 +102,10 @@ export default async function RootLayout({
             <Footer />
             <MobileBottomBar userProfile={profile} />
             <SocialProofToast />
+            <LiveSupportWidget />
+            <Suspense fallback={null}>
+              <VisitorTracker />
+            </Suspense>
           </PwaProvider>
         </LanguageProvider>
       </body>
