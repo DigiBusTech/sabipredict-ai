@@ -168,40 +168,39 @@ export default function SocialProofToast() {
       }`}
     >
       <div
-        className={`relative overflow-hidden rounded-xl border bg-slate-900/90 backdrop-blur-md p-3.5 shadow-2xl transition-all ${
+        className={`relative overflow-hidden rounded-xl border bg-[#0E1522]/95 backdrop-blur-md p-3.5 shadow-2xl transition-all ${
           isVip
-            ? 'border-amber-500/30 shadow-[0_0_20px_rgba(245,158,11,0.12)]'
-            : 'border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+            ? 'border-amber-500/35'
+            : 'border-[#1D293D]'
         }`}
       >
-        {/* Glowing top accent border */}
+        {/* Subtle top indicator */}
         <div
           className={`absolute top-0 left-0 right-0 h-0.5 ${
             isVip
-              ? 'bg-linear-to-r from-amber-500 via-yellow-400 to-amber-600'
-              : 'bg-linear-to-r from-emerald-500 via-teal-400 to-emerald-600'
+              ? 'bg-linear-to-r from-amber-500 to-amber-400'
+              : 'bg-linear-to-r from-emerald-500 to-emerald-400'
           }`}
         />
 
         <div className="flex items-start gap-3">
-          {/* Glowing Avatar / Icon Badge */}
+          {/* Icon Badge */}
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-inner ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
               isVip
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                ? 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
             }`}
           >
             {isVip ? (
-              <Crown className="h-5 w-5 stroke-[2.2]" />
+              <Crown strokeWidth={1.75} className="h-4 w-4" />
             ) : (
-              <TrendingUp className="h-5 w-5 stroke-[2.2]" />
+              <TrendingUp strokeWidth={1.75} className="h-4 w-4" />
             )}
           </div>
 
           {/* Notification Content */}
-          <div className="min-w-0 flex-1 space-y-0.5 pr-4">
-            {/* User & Country */}
+          <div className="min-w-0 flex-1 space-y-0.5 pr-5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-white truncate">
               <span className="text-sm leading-none" role="img" aria-label={notification.country}>
                 {notification.flag}
@@ -210,32 +209,29 @@ export default function SocialProofToast() {
               <span className="text-[10px] text-slate-400 font-normal truncate">• {notification.country}</span>
             </div>
 
-            {/* Action Text */}
             <p className="text-xs text-slate-200 leading-snug">
               {notification.action}
             </p>
 
-            {/* Detail & Time row */}
             <div className="flex items-center gap-2 pt-1 text-[10px] text-slate-400">
               {notification.detail && (
-                <span className="font-mono text-cyan-300/90 truncate max-w-52.5 sm:max-w-62.5">
+                <span className="font-mono text-emerald-400 truncate max-w-52 sm:max-w-60">
                   {notification.detail}
                 </span>
               )}
               <span className="text-slate-600">•</span>
               <span className="flex items-center gap-1 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 <span>{notification.time}</span>
               </span>
             </div>
           </div>
 
-          {/* Session Close Button */}
           <button
             type="button"
             onClick={handleSessionClose}
             aria-label="Dismiss notifications"
-            className="absolute top-2.5 right-2.5 rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute top-2.5 right-2.5 rounded-lg p-1 text-slate-400 hover:text-white hover:bg-[#1D293D] transition-all duration-150 active:scale-[0.94] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>

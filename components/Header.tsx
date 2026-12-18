@@ -4,9 +4,18 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { 
-  TrendingUp, Crown, BookOpen, ShieldCheck, Menu, X, 
-  CreditCard, LogOut, UserCheck, Activity, User, Users, MessageSquareQuote, Scissors
+import {
+  TrendingUp,
+  Crown,
+  BookOpen,
+  ShieldCheck,
+  Menu,
+  X,
+  CreditCard,
+  LogOut,
+  UserCheck,
+  User,
+  Scissors,
 } from 'lucide-react';
 import { UserProfile, SiteBrandingSettings } from '@/lib/types';
 import { signOutAction } from '@/app/actions/auth';
@@ -29,123 +38,178 @@ export default function Header({
   const isAdmin = userProfile?.role === 'admin';
   const isVip = userProfile?.role === 'vip_user' || isAdmin;
 
-  const links = [
-    { href: '/remix', label: t('nav.remix', 'Ticket Remix'), icon: Scissors },
+  // Keep primary top nav focused (5–6 items max) so items never wrap onto 2 lines
+  const primaryLinks = [
+    { href: '/remix', label: t('nav.remix', 'Remix Studio'), icon: Scissors },
     { href: '/predictions', label: t('nav.predictions', 'Predictions'), icon: TrendingUp },
-    { href: '/pricing', label: t('nav.pricing', 'Pricing'), icon: CreditCard },
     { href: '/vip', label: t('nav.vipLounge', 'VIP Lounge'), icon: Crown },
+    { href: '/pricing', label: t('nav.pricing', 'Pricing'), icon: CreditCard },
     { href: '/blog', label: t('nav.blog', 'Blog'), icon: BookOpen },
-    { href: '/testimonials', label: t('nav.reviews', 'Reviews'), icon: MessageSquareQuote },
-    ...(userProfile ? [{ href: '/account', label: t('nav.dashboard', 'Dashboard'), icon: User }] : []),
-    ...(userProfile?.role === 'vip_user' && userProfile.subscription_status === 'active' ? [{ href: '/vip/affiliate', label: t('nav.affiliate', 'Affiliate'), icon: Users }] : []),
-    ...(isAdmin ? [{ href: '/admin', label: t('nav.adminPanel', 'Admin Panel'), icon: ShieldCheck, admin: true }] : []),
+    ...(isAdmin ? [{ href: '/admin', label: t('nav.adminPanel', 'Admin'), icon: ShieldCheck, admin: true }] : []),
   ];
 
   const siteTitle = branding?.site_name || 'SabiRemix';
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#1D293D] bg-[#070B12]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 group">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <Link href="/" className="shrink-0 flex items-center group active:scale-[0.98] transition-transform duration-150">
           {branding?.logo_url ? (
-            <Image unoptimized src={branding.logo_url} alt={siteTitle} width={160} height={32} className="h-8 max-h-8 max-w-40 object-contain" />
+            <Image
+              unoptimized
+              src={branding.logo_url}
+              alt={siteTitle}
+              width={150}
+              height={32}
+              className="h-8 max-h-8 max-w-36 object-contain"
+            />
           ) : (
             <SabiRemixLogo size="md" siteName={siteTitle} />
           )}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {links.map((link) => {
+        {/* Center Single-Line Navigation */}
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+          {primaryLinks.map((link) => {
             const Icon = link.icon;
             const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
+            const isAdminLink = 'admin' in link && link.admin;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.96] ${
                   active
-                    ? 'bg-[#1C2541] text-[#48CAE4] border border-[#3A506B]'
-                    : 'admin' in link && link.admin
-                    ? 'text-rose-400 hover:bg-rose-950/30'
-                    : 'text-slate-300 hover:bg-[#1C2541] hover:text-white'
+                    ? 'bg-[#0E1522] text-emerald-400 border border-[#1D293D]'
+                    : isAdminLink
+                    ? 'text-rose-400 hover:bg-rose-500/10 hover:text-rose-300'
+                    : 'text-slate-300 hover:bg-[#0E1522] hover:text-white'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {link.label}
+                <Icon
+                  strokeWidth={1.75}
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-out group-hover:scale-110 group-hover:-rotate-3"
+                />
+                <span>{link.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden sm:flex items-center gap-2">
-          {/* Language Switcher Dropdown */}
+        {/* Right Utility & Account Cluster */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           <LanguageSwitcher />
-
-          {/* Manual Download App Button */}
           <InstallAppButton variant="nav" />
 
           {userProfile ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pl-1 border-l border-[#1D293D]">
               <Link
                 href="/account"
-                className="flex items-center gap-2 rounded-xl bg-[#1C2541] px-3 py-1.5 border border-[#3A506B] hover:border-[#48CAE4] transition"
-                title="Manage Account & Subscription"
+                className="group inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#1D293D] bg-[#0E1522] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white transition-all duration-150 active:scale-[0.96]"
+                title="Open Member Dashboard"
               >
-                <UserCheck className="h-3.5 w-3.5 text-[#48CAE4]" />
-                <span className="text-xs text-slate-200 max-w-30 truncate" suppressHydrationWarning>
+                <UserCheck
+                  strokeWidth={1.75}
+                  className="h-3.5 w-3.5 text-emerald-400 shrink-0 transition-transform duration-150 group-hover:scale-110"
+                />
+                <span className="max-w-28 truncate" suppressHydrationWarning>
                   {userProfile.full_name || userProfile.email}
                 </span>
-                <span className={`text-[9px] font-bold uppercase px-1.5 py-0.2 rounded ${
-                  isAdmin ? 'bg-rose-500/20 text-rose-300' : isVip ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'
-                }`}>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                    isAdmin
+                      ? 'bg-rose-500/20 text-rose-300'
+                      : isVip
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
                   {isAdmin ? 'ADMIN' : isVip ? 'VIP' : 'FREE'}
                 </span>
               </Link>
+
               <form action={signOutAction}>
                 <button
                   type="submit"
                   title={t('nav.signOut', 'Sign Out')}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#1D293D] bg-[#0E1522] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 transition-all duration-150 active:scale-[0.96] cursor-pointer"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden lg:inline">{t('nav.signOut', 'Sign Out')}</span>
+                  <LogOut
+                    strokeWidth={1.75}
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
+                  <span>{t('nav.signOut', 'Sign Out')}</span>
                 </button>
               </form>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link href="/login" className="px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">
+            <div className="flex items-center gap-2 pl-1 border-l border-[#1D293D]">
+              <Link
+                href="/login"
+                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-[#0E1522] hover:text-white transition-all duration-150 active:scale-[0.96]"
+              >
                 {t('nav.signIn', 'Sign In')}
               </Link>
-              <Link href="/signup" className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-[#070B12] hover:bg-emerald-400 transition">
+              <Link
+                href="/signup"
+                className="whitespace-nowrap rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-[#070B12] hover:bg-emerald-400 transition-all duration-150 active:scale-[0.96]"
+              >
                 {t('nav.getStarted', 'Get Started')}
               </Link>
             </div>
           )}
         </div>
 
-        <button onClick={() => setOpen(!open)} className="p-1.5 text-slate-400 md:hidden">
+        {/* Mobile Drawer Toggle */}
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-label="Toggle Menu"
+          className="inline-flex items-center justify-center rounded-lg border border-[#1D293D] bg-[#0E1522] p-2 text-slate-300 hover:text-white lg:hidden active:scale-[0.96] transition cursor-pointer"
+        >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
+      {/* Mobile / Tablet Drawer */}
       {open && (
-        <div className="border-b border-[#1C2541] bg-[#0B132B] px-4 py-3 md:hidden space-y-2">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-[#1C2541] rounded-lg"
-            >
-              <link.icon className="h-4 w-4" />
-              {link.label}
-            </Link>
-          ))}
+        <div className="border-t border-[#1D293D] bg-[#070B12] px-4 py-4 lg:hidden space-y-2">
+          <div className="grid grid-cols-2 gap-1.5">
+            {primaryLinks.map((link) => {
+              const Icon = link.icon;
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-[#0E1522] text-emerald-400 border border-[#1D293D]'
+                      : 'text-slate-300 hover:bg-[#0E1522] hover:text-white'
+                  }`}
+                >
+                  <Icon strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{link.label}</span>
+                </Link>
+              );
+            })}
+            {userProfile && (
+              <Link
+                href="/account"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-[#0E1522] hover:text-white"
+              >
+                <User strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                <span>{t('nav.dashboard', 'Dashboard')}</span>
+              </Link>
+            )}
+          </div>
 
-          <div className="pt-2 border-t border-[#1C2541] flex flex-col gap-2.5">
-            <div className="flex items-center justify-between px-1 py-1">
-              <span className="text-xs text-slate-400 font-medium">Language:</span>
+          <div className="pt-3 border-t border-[#1D293D] flex flex-col gap-2.5">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs text-slate-400 font-medium">Language</span>
               <LanguageSwitcher />
             </div>
 
@@ -155,9 +219,9 @@ export default function Header({
               <form action={signOutAction} className="w-full">
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-semibold text-rose-300"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut strokeWidth={1.75} className="h-3.5 w-3.5" />
                   <span>{t('nav.signOut', 'Sign Out')}</span>
                 </button>
               </form>
@@ -166,14 +230,14 @@ export default function Header({
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="flex-1 rounded-xl bg-[#1C2541] py-2 text-center text-xs font-bold text-white"
+                  className="flex-1 rounded-lg border border-[#1D293D] bg-[#0E1522] py-2 text-center text-xs font-bold text-white"
                 >
                   {t('nav.signIn', 'Sign In')}
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setOpen(false)}
-                  className="flex-1 rounded-xl bg-[#48CAE4] py-2 text-center text-xs font-black text-[#0B132B]"
+                  className="flex-1 rounded-lg bg-emerald-500 py-2 text-center text-xs font-black text-[#070B12]"
                 >
                   {t('nav.getStarted', 'Get Started')}
                 </Link>
