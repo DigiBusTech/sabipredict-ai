@@ -33,6 +33,9 @@ export default async function AdminLayout({
             Your account ({profile.email}) has role <code className="text-amber-400 font-bold">{profile.role}</code>.
             Only accounts with <code className="text-rose-400 font-bold">admin</code> permissions are authorized to access the Super-Dashboard.
           </p>
+          <p className="text-[10px] font-mono text-slate-500">
+            User ID: {profile.id}
+          </p>
           <div className="pt-2">
             <Link
               href="/"

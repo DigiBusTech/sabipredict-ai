@@ -33,13 +33,13 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
     const admin = createAdminClient();
 
     // 1. Try admin client by user.id
-    let { data: profile } = await admin
+    let { data: profile, error: adminErr } = await admin
       .from('profiles')
       .select('*')
       .eq('id', user.id)
       .maybeSingle();
 
-    // 2. Fallback to authenticated user's own session client (works even if service role key is missing)
+    // 2. Fallback to authenticated user's own session client (works even if service role / secret key fails)
     if (!profile) {
       const ownRes = await supabase
         .from('profiles')
@@ -47,6 +47,7 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
         .eq('id', user.id)
         .maybeSingle();
       profile = ownRes.data;
+      if (ownRes.error) console.error('Session profile query error:', ownRes.error.message);
     }
 
     // 3. Fallback by email (in case profile was pre-created or updated by email)
@@ -57,6 +58,11 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
         .ilike('email', user.email)
         .maybeSingle();
       profile = byEmail.data;
+      if (byEmail.error) console.error('Email profile query error:', byEmail.error.message);
+    }
+
+    if (adminErr) {
+      console.error('Admin profile query error:', adminErr.message);
     }
 
     if (profile) {
