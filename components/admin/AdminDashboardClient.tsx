@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { 
   CheckSquare, BookOpen, Key, Cpu, CreditCard, LayoutDashboard,
   Palette, Bell, ShieldCheck, MessageSquareQuote, Users, Wallet, FileText, AlertTriangle
-  ,Megaphone, Search
+  ,Megaphone, Search, MonitorPlay
 } from 'lucide-react';
 import { 
   Prediction, BlogPost, SportsmonksSettings, 
@@ -12,7 +12,7 @@ import {
   DataProviderSettings, SiteBrandingSettings, UserProfile,
   SubscriptionReminderLog, LeagueOption, DataProviderType, WinningTicket,
   Testimonial, AffiliatePayoutRequest, AffiliateSettings, AccountAppeal, AdminManagedUser, PolicyPage
-  ,HomepageContent, PromoSlot, PageSeoMetadata
+  ,HomepageContent, PromoSlot, PageSeoMetadata, AdSettings
 } from '@/lib/types';
 import PredictionsTab from './PredictionsTab';
 import BlogTab from './BlogTab';
@@ -32,6 +32,7 @@ import PoliciesTab from './PoliciesTab';
 import AdminOverview from './AdminOverview';
 import ContentManagementTab from './ContentManagementTab';
 import SeoManagementTab from './SeoManagementTab';
+import AdvertsTab from './AdvertsTab';
 
 interface AdminDashboardClientProps {
   predictions: Prediction[];
@@ -59,6 +60,7 @@ interface AdminDashboardClientProps {
   homepageContent?: HomepageContent;
   promoSlots?: PromoSlot[];
   seoMetadata?: PageSeoMetadata[];
+  adSettings?: AdSettings | null;
 }
 
 export default function AdminDashboardClient({
@@ -87,9 +89,10 @@ export default function AdminDashboardClient({
   homepageContent = { translations: {}, hero_image_url: '', hero_image_alt: {} },
   promoSlots = [],
   seoMetadata = [],
+  adSettings = null,
 }: AdminDashboardClientProps) {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'predictions' | 'blog' | 'api' | 'ai' | 'plans' | 'branding' | 'reminders' | 'pending-payments' | 'winning-tickets' | 'testimonials' | 'affiliates' | 'appeals' | 'users' | 'policies' | 'content' | 'seo'
+    'overview' | 'predictions' | 'blog' | 'api' | 'ai' | 'plans' | 'branding' | 'reminders' | 'pending-payments' | 'winning-tickets' | 'testimonials' | 'affiliates' | 'appeals' | 'users' | 'policies' | 'content' | 'seo' | 'adverts'
   >('overview');
 
   const pendingCount = predictions.filter((p) => p.status === 'pending').length;
@@ -109,6 +112,7 @@ export default function AdminDashboardClient({
     { id: 'appeals', label: 'Appeals', icon: AlertTriangle, badge: pendingAppealsCount },
     { id: 'policies', label: 'Policy Pages', icon: FileText },
     { id: 'content', label: 'Home & promotions', icon: Megaphone },
+    { id: 'adverts', label: 'Adverts & AdSense', icon: MonitorPlay },
     { id: 'seo', label: 'SEO & sharing', icon: Search },
     { id: 'blog', label: 'Blog Management', icon: BookOpen, badge: posts.length },
     { id: 'api', label: 'API Management', icon: Key },
@@ -171,6 +175,7 @@ export default function AdminDashboardClient({
         {activeTab === 'appeals' && <AppealsTab initialItems={appeals} />}
         {activeTab === 'policies' && <PoliciesTab initialPages={policyPages} />}
         {activeTab === 'content' && <ContentManagementTab initialContent={homepageContent} initialPromos={promoSlots} />}
+        {activeTab === 'adverts' && <AdvertsTab initialSettings={adSettings} />}
         {activeTab === 'seo' && <SeoManagementTab initialItems={seoMetadata} />}
         {activeTab === 'blog' && <BlogTab posts={posts} />}
         {activeTab === 'api' && (

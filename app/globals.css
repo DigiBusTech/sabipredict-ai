@@ -147,6 +147,16 @@ input:-webkit-autofill:active {
   }
 }
 
+/* Hide Google Translate default top bar while preserving full-page DOM translation */
+.goog-te-banner-frame.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
 .scroll-reveal.reveal-pending {
   opacity: 0;
   transform: translateY(18px);

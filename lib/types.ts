@@ -404,4 +404,20 @@ export interface MatchAnalytics {
   }[];
 }
 
+export interface AdSettings {
+  adsense_enabled: boolean;
+  adsense_client_id: string; // e.g. ca-pub-XXXXXXXXXXXXXXXX
+  auto_ads_enabled: boolean;
+  hide_for_vip: boolean;
+  slots: {
+    home_top?: string;
+    remix_bottom?: string;
+    predictions_feed?: string;
+    footer_banner?: string;
+  };
+  custom_banner_title?: string;
+  custom_banner_url?: string;
+  custom_banner_cta?: string;
+}
+
 

@@ -2,14 +2,14 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'SabiPredict AI',
-    short_name: 'SabiPredict',
-    description: 'AI-Powered Football Predictions & Sports Insights',
-    start_url: '/predictions',
+    name: 'SabiRemix PRO',
+    short_name: 'SabiRemix',
+    description: 'Bet Slip Splitter, Odds Filter & Multi-Bookmaker Code Studio',
+    start_url: '/remix',
     scope: '/',
     display: 'standalone',
-    background_color: '#090d16',
-    theme_color: '#090d16',
+    background_color: '#0B132B',
+    theme_color: '#0B132B',
     orientation: 'portrait-primary',
     icons: [
       {

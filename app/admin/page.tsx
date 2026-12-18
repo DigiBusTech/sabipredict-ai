@@ -18,7 +18,8 @@ import {
   SportsmonksSettings, 
   PaymentGatewaySettings, 
   AILLMSettings,
-  DataProviderSettings
+  DataProviderSettings,
+  AdSettings
 } from '@/lib/types';
 import AdminDashboardClient from '@/components/admin/AdminDashboardClient';
 
@@ -45,6 +46,7 @@ export default async function AdminDashboardPage() {
     homepageContent,
     promoSlots,
     seoMetadata,
+    adSettings,
   ] = await Promise.all([
     getAdminPredictions(),
     getBlogPosts(false),
@@ -67,6 +69,7 @@ export default async function AdminDashboardPage() {
     getHomepageContent(),
     getAdminPromoSlots(),
     getAdminSeoMetadata(),
+    getSystemSettings<AdSettings>('ad_settings'),
   ]);
 
   const { leagues, activeProvider } = await fetchAvailableLeagues();
@@ -88,6 +91,7 @@ export default async function AdminDashboardPage() {
       manualMethods={manualMethods}
       pendingSubscriptions={pendingSubscriptions}
       winningTickets={winningTickets}
+      adSettings={adSettings}
       testimonials={testimonials}
       affiliateSettings={affiliateData.settings}
       affiliatePayouts={affiliateData.payouts}

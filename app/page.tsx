@@ -4,7 +4,7 @@ import HeroSection from '@/components/HeroSection';
 import PredictionsSectionHeader from '@/components/PredictionsSectionHeader';
 import HomeBlogSection from '@/components/HomeBlogSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
-import { getCurrentUserProfile, getBlogPosts } from '@/lib/db';
+import { getCurrentUserProfile, getBlogPosts, getSystemSettings } from '@/lib/db';
 import { getApprovedTestimonials } from '@/lib/growth';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { getHomepageContent } from '@/lib/site-content';
@@ -12,16 +12,19 @@ import { getActivePromoSlots } from '@/lib/site-content';
 import PromoSlotCard from '@/components/PromoSlotCard';
 import ScrollReveal from '@/components/ScrollReveal';
 import RemixWorkbench from '@/components/remix/RemixWorkbench';
+import AdSlotBanner from '@/components/ads/AdSlotBanner';
+import type { AdSettings } from '@/lib/types';
 
 export default async function HomePage() {
   const locale = await getRequestLocale();
-  const [profile, posts, testimonials, homepageContent, heroPromos, feedPromos] = await Promise.all([
+  const [profile, posts, testimonials, homepageContent, heroPromos, feedPromos, adSettings] = await Promise.all([
     getCurrentUserProfile(),
     getBlogPosts(true, locale),
     getApprovedTestimonials(true, locale),
     getHomepageContent(),
     getActivePromoSlots('home-hero'),
     getActivePromoSlots('home-feed'),
+    getSystemSettings<AdSettings>('ad_settings'),
   ]);
 
   const now = new Date();
@@ -57,6 +60,7 @@ export default async function HomePage() {
       />
       {/* Hero Section */}
       <ScrollReveal><HeroSection content={homepageContent} /></ScrollReveal>
+      <AdSlotBanner slotKey="home_top" adSettings={adSettings} userProfile={profile} />
       {heroPromos.map((promo) => <ScrollReveal key={promo.id} className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"><PromoSlotCard slot={promo} locale={locale} /></ScrollReveal>)}
 
       {/* Primary SabiRemix Interactive Workbench */}
@@ -65,6 +69,7 @@ export default async function HomePage() {
           <RemixWorkbench />
         </section>
       </ScrollReveal>
+      <AdSlotBanner slotKey="remix_bottom" adSettings={adSettings} userProfile={profile} />
 
       {/* Main Core Date-Filtered Predictions Section */}
       <ScrollReveal><section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

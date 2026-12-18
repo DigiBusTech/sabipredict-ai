@@ -8,8 +8,10 @@ import SocialProofToast from '@/components/ui/SocialProofToast';
 import { PwaProvider } from '@/components/pwa/PwaContext';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { getRequestLocale } from '@/lib/i18n/server';
-import { getCurrentUserProfile, getSiteBranding } from '@/lib/db';
+import { getCurrentUserProfile, getSiteBranding, getSystemSettings } from '@/lib/db';
 import { getPageMetadata } from '@/lib/site-content';
+import type { AdSettings } from '@/lib/types';
+import AdSenseScript from '@/components/ads/AdSenseScript';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,10 +76,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [profile, branding, locale] = await Promise.all([
+  const [profile, branding, locale, adSettings] = await Promise.all([
     getCurrentUserProfile(),
     getSiteBranding(),
     getRequestLocale(),
+    getSystemSettings<AdSettings>('ad_settings'),
   ]);
 
   return (
@@ -86,6 +89,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-[#0B132B] text-slate-100 font-sans selection:bg-[#48CAE4] selection:text-[#0B132B] overflow-x-hidden">
+        <AdSenseScript adSettings={adSettings} userProfile={profile} />
         <LanguageProvider initialLocale={locale}>
           <PwaProvider>
             <Header userProfile={profile} branding={branding} />

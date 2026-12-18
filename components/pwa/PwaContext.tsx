@@ -44,8 +44,23 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .register('/sw.js')
-        .then((reg) => console.log('SabiPredict PWA Service Worker active:', reg.scope))
+        .then((reg) => console.log('SabiRemix PWA Service Worker active:', reg.scope))
         .catch((err) => console.warn('SW registration skipped:', err));
+    }
+
+    // Show automatic install popup on page load across desktop & mobile if not installed and not recently dismissed
+    let popupTimer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const dismissedAt = Number(localStorage.getItem('pwa_prompt_dismissed_at') || '0');
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const recentlyDismissed = dismissedAt > 0 && Date.now() - dismissedAt < sevenDaysMs;
+      if (!isStandalone && !recentlyDismissed) {
+        popupTimer = setTimeout(() => {
+          setShowAutoPopup(true);
+        }, 2200);
+      }
+    } catch {
+      // ignore storage errors
     }
 
     // Capture PWA install prompt
@@ -53,15 +68,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       e.preventDefault();
       setDeferredPrompt(e);
       setIsInstallable(true);
-
-      // Trigger automatic install prompt on supported mobile browsers
-      const dismissed = localStorage.getItem('pwa_prompt_dismissed');
-      const isMobile = /android|iphone|ipad|ipod|mobile/.test(userAgent);
-      if (isMobile && !dismissed && !isStandalone) {
-        setTimeout(() => {
-          setShowAutoPopup(true);
-        }, 2500);
-      }
     };
 
     const handleAppInstalled = () => {
@@ -70,13 +76,14 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       setDeferredPrompt(null);
       setShowAutoPopup(false);
       setShowInstallModal(false);
-      console.log('SabiPredict AI PWA was installed successfully.');
+      console.log('SabiRemix PWA was installed successfully.');
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
     window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
+      if (popupTimer) clearTimeout(popupTimer);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
       window.removeEventListener('appinstalled', handleAppInstalled);
     };
@@ -105,7 +112,11 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
 
   const dismissAutoPopup = () => {
     setShowAutoPopup(false);
-    localStorage.setItem('pwa_prompt_dismissed', 'true');
+    try {
+      localStorage.setItem('pwa_prompt_dismissed_at', String(Date.now()));
+    } catch {
+      // ignore
+    }
   };
 
   return (
@@ -124,26 +135,26 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       {/* Automatic PWA Installation Popup Prompt */}
       {showAutoPopup && !isInstalled && (
         <div className="fixed bottom-20 left-4 right-4 z-50 md:bottom-6 md:left-auto md:right-6 md:max-w-sm animate-in slide-in-from-bottom-5 duration-300">
-          <div className="rounded-2xl border border-[#48CAE4]/40 bg-[#111C38]/98 p-4 shadow-2xl backdrop-blur-md">
+          <div className="rounded-2xl border border-emerald-400/40 bg-[#111C38]/98 p-4 shadow-2xl backdrop-blur-md">
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-tr from-[#3A506B] to-[#48CAE4] text-[#0B132B] font-black text-xs shadow-md">
-                SABI
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-tr from-emerald-500 to-[#48CAE4] text-[#0B132B] font-black text-xs shadow-md">
+                SRX
               </div>
               <div className="flex-1 space-y-1">
-                <h4 className="text-xs font-bold text-white">Install SabiPredict AI App</h4>
+                <h4 className="text-xs font-bold text-white">Install SabiRemix App</h4>
                 <p className="text-[11px] text-slate-300 leading-snug">
-                  Add to your home screen for quick daily VIP predictions and instant match alerts.
+                  Add SabiRemix to your home screen for instant slip splitting, odds filters &amp; daily VIP alerts.
                 </p>
                 <div className="pt-2 flex items-center gap-2">
                   <button
                     onClick={promptInstall}
-                    className="rounded-xl bg-[#48CAE4] px-3.5 py-1.5 text-xs font-bold text-[#0B132B] hover:bg-[#00B4D8] transition shadow-md"
+                    className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-[#0B132B] hover:bg-emerald-400 transition shadow-md cursor-pointer"
                   >
                     Install App
                   </button>
                   <button
                     onClick={dismissAutoPopup}
-                    className="rounded-xl border border-[#223156] px-3 py-1.5 text-xs text-slate-400 hover:text-white transition"
+                    className="rounded-xl border border-[#223156] px-3 py-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
                   >
                     Later
                   </button>
@@ -159,11 +170,11 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in">
           <div className="w-full max-w-sm rounded-3xl border border-[#1C2541] bg-[#111C38] p-6 text-xs text-slate-300 space-y-4 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-tr from-[#3A506B] to-[#48CAE4] text-[#0B132B] font-black">
-                SABI
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-tr from-emerald-500 to-[#48CAE4] text-[#0B132B] font-black">
+                SRX
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">How to Install SabiPredict</h3>
+                <h3 className="text-sm font-bold text-white">How to Install SabiRemix</h3>
                 <p className="text-[11px] text-slate-400">Add to your device home screen</p>
               </div>
             </div>

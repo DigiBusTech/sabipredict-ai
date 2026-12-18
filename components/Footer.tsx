@@ -87,6 +87,9 @@ export default function Footer() {
             © {new Date().getFullYear()} SabiRemix. {t('footer.allRightsReserved', 'All rights reserved.')}
           </p>
           <div className="flex items-center gap-4 text-[11px] text-slate-500">
+            <Link href="/disclaimer" className="hover:text-amber-400 transition-colors">
+              Disclaimer
+            </Link>
             <Link href="/terms" className="hover:text-slate-400 transition-colors">
               Terms
             </Link>

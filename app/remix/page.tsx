@@ -1,5 +1,8 @@
 import React from 'react';
 import RemixWorkbench from '@/components/remix/RemixWorkbench';
+import AdSlotBanner from '@/components/ads/AdSlotBanner';
+import { getCurrentUserProfile, getSystemSettings } from '@/lib/db';
+import type { AdSettings } from '@/lib/types';
 
 export const metadata = {
   title: 'Ticket Remix Studio | SabiRemix',
@@ -14,6 +17,10 @@ export default async function RemixPage({
 }) {
   const params = await searchParams;
   const initialSharedCode = typeof params?.code === 'string' ? params.code : undefined;
+  const [profile, adSettings] = await Promise.all([
+    getCurrentUserProfile(),
+    getSystemSettings<AdSettings>('ad_settings'),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
@@ -32,6 +39,7 @@ export default async function RemixPage({
       </div>
 
       <RemixWorkbench initialSharedCode={initialSharedCode} />
+      <AdSlotBanner slotKey="remix_bottom" adSettings={adSettings} userProfile={profile} />
     </div>
   );
 }

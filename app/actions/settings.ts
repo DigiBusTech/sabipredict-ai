@@ -3,7 +3,14 @@
 import { revalidatePath } from 'next/cache';
 import { updateSystemSettings } from '@/lib/db';
 import { getCurrentUser } from './auth';
-import { PaymentGatewaySettings, AILLMSettings, SportsmonksSettings, DataProviderSettings, SiteBrandingSettings } from '@/lib/types';
+import {
+  PaymentGatewaySettings,
+  AILLMSettings,
+  SportsmonksSettings,
+  DataProviderSettings,
+  SiteBrandingSettings,
+  AdSettings,
+} from '@/lib/types';
 import { createAdminClient } from '@/utils/supabase/admin';
 
 async function verifyAdmin() {
@@ -123,5 +130,20 @@ export async function uploadBrandingAssetAction(formData: FormData) {
     console.error('uploadBrandingAssetAction exception:', err);
     return { success: false, error: err.message || 'Asset upload failed.' };
   }
+}
+
+export async function saveAdSettingsAction(settings: AdSettings) {
+  await verifyAdmin();
+  const success = await updateSystemSettings(
+    'ad_settings',
+    settings,
+    'Google AdSense publisher ID, ad slot IDs, and custom sponsor banner configuration'
+  );
+  revalidatePath('/');
+  revalidatePath('/remix');
+  revalidatePath('/predictions');
+  revalidatePath('/pricing');
+  revalidatePath('/admin');
+  return { success, message: 'Adverts & AdSense settings saved.' };
 }
 
