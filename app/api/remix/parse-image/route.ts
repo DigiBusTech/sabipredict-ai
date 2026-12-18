@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { BetLeg, BookmakerId, ExtractionResult } from '@/lib/remix-types';
 import { BOOKMAKERS } from '@/lib/bookmakers';
+import { getCurrentUserProfile } from '@/lib/db';
+import { buildUsageCookieHeader, getUsageSnapshot } from '@/lib/usage-limits';
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,6 +20,22 @@ export async function POST(req: NextRequest) {
 
     const geminiKey = process.env.GEMINI_API_KEY;
     const nowIso = new Date().toISOString();
+    const profile = await getCurrentUserProfile();
+    const usage = await getUsageSnapshot(profile);
+
+    if (usage.ocrRemaining !== null && usage.ocrRemaining <= 0) {
+      return NextResponse.json(
+        {
+          error:
+            usage.tier === 'visitor'
+              ? 'Screenshot OCR requires a free account (1/day) or VIP Pro (unlimited).'
+              : 'Free daily Screenshot OCR limit reached (1/1). Upgrade to VIP Pro for unlimited OCR scans.',
+          upgradeRequired: true,
+          usage,
+        },
+        { status: 429 }
+      );
+    }
 
     if (!geminiKey) {
       return NextResponse.json(
@@ -128,14 +146,33 @@ Do not include markdown fences or extra commentary.`;
       };
     });
 
-    return NextResponse.json({
+    const nextUsage = {
+      ...usage,
+      ocrUsed: usage.ocrUsed + 1,
+      ocrRemaining:
+        usage.limits.dailyOcr === null
+          ? null
+          : Math.max(0, usage.limits.dailyOcr - (usage.ocrUsed + 1)),
+    };
+
+    const resOut = NextResponse.json({
       success: true,
       method: 'paste-parser',
       sourceBookmaker: bookmaker,
       legs,
       warnings: [`Extracted ${legs.length} legs from screenshot.`],
       extractedAt: nowIso,
-    } satisfies ExtractionResult);
+      usage: nextUsage,
+    });
+
+    const cookie = buildUsageCookieHeader(nextUsage);
+    resOut.cookies.set(cookie.name, cookie.value, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: cookie.maxAge,
+    });
+    return resOut;
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to parse screenshot.' },

@@ -32,14 +32,37 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, branding] = await Promise.all([getRequestLocale(), getSiteBranding()]);
-  const managed = await getPageMetadata('/', locale, {
-    title: `${branding?.site_name || 'SabiRemix'} | Bet Slip Splitter, Trimmer & Bookmaker Code Studio`,
-    description:
-      branding?.site_tagline ||
-      'Split long accumulators, trim risky legs, filter odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.',
-  });
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://sabiremix.com').replace(/\/$/, '');
+  const title = `${branding?.site_name || 'SabiRemix'} | Bet Slip Splitter, Trimmer & Bookmaker Code Studio`;
+  const description =
+    branding?.site_tagline ||
+    'Split long accumulators into 2 or 3 balanced tickets, trim risky legs, filter odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.';
+  const managed = await getPageMetadata('/', locale, { title, description });
   return {
     ...managed,
+    metadataBase: new URL(siteUrl),
+    keywords: [
+      'SportyBet booking code splitter',
+      'Bet9ja slip editor',
+      '1xBet ticket converter',
+      'BetKing booking code',
+      'MSport bet slip remix',
+      'accumulator splitter',
+      'VIP football predictions',
+      'SabiRemix',
+    ],
+    openGraph: {
+      title: managed.title || title,
+      description: managed.description || description,
+      type: 'website',
+      siteName: branding?.site_name || 'SabiRemix',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: String(managed.title || title),
+      description: String(managed.description || description),
+    },
+    robots: { index: true, follow: true },
     manifest: '/manifest.json',
     appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: branding?.site_name || 'SabiRemix' },
     icons: { icon: branding?.favicon_url || '/icons/icon.svg', apple: branding?.favicon_url || '/icons/icon.svg' },

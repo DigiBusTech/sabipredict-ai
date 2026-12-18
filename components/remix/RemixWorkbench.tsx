@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Scissors,
   Shuffle,
@@ -18,10 +19,12 @@ import {
   Ticket,
   ImagePlus,
   Share2,
+  Crown,
 } from 'lucide-react';
 import { BOOKMAKERS, BOOKMAKER_LIST, translateLegForBookmaker } from '@/lib/bookmakers';
 import { splitLegsIntoTickets, trimAndFilterLegs } from '@/lib/remix-engine';
 import BookmakerBridgeModal from '@/components/remix/BookmakerBridgeModal';
+import type { UsageSnapshot } from '@/lib/usage-limits';
 import type {
   BetLeg,
   BookmakerId,
@@ -68,6 +71,16 @@ export default function RemixWorkbench({
   const [generating, setGenerating] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [bridgeTicket, setBridgeTicket] = useState<GeneratedBookmakerTicket | null>(null);
+  const [usage, setUsage] = useState<UsageSnapshot | null>(null);
+
+  useEffect(() => {
+    fetch('/api/remix/usage')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.usage) setUsage(d.usage);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!initialSharedCode) return;
@@ -120,7 +133,8 @@ export default function RemixWorkbench({
           bookmaker: sourceBookmaker,
         }),
       });
-      const data: ExtractionResult & { error?: string } = await res.json();
+      const data: ExtractionResult & { error?: string; usage?: UsageSnapshot } = await res.json();
+      if (data.usage) setUsage(data.usage);
       setExtractWarnings(data.warnings || (data.error ? [data.error] : []));
       setExtractedAt(data.extractedAt || new Date().toISOString());
       if (data.legs && data.legs.length > 0) {
@@ -149,7 +163,8 @@ export default function RemixWorkbench({
           rawText: pasteText,
         }),
       });
-      const data: ExtractionResult & { error?: string } = await res.json();
+      const data: ExtractionResult & { error?: string; usage?: UsageSnapshot } = await res.json();
+      if (data.usage) setUsage(data.usage);
       if (!res.ok) {
         setExtractWarnings([data.error || 'Extraction failed.']);
         return;
@@ -240,7 +255,59 @@ export default function RemixWorkbench({
   }
 
   return (
-    <div className="space-y-8">
+    <div id="workbench" className="space-y-8">
+      {/* Plan & Daily Quota Banner */}
+      {usage && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#1C2541] bg-[#111C38]/80 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B132B] border border-[#3A506B] px-2.5 py-1 font-bold text-emerald-300">
+              {usage.limits.label}
+            </span>
+            <span className="text-slate-300">
+              Daily Remixes:{' '}
+              <strong className="text-white font-mono">
+                {usage.limits.dailyRemixes === null
+                  ? 'Unlimited'
+                  : `${usage.remixesUsed} / ${usage.limits.dailyRemixes}`}
+              </strong>
+            </span>
+            <span className="text-slate-400">
+              Max Legs:{' '}
+              <strong className="text-slate-200 font-mono">
+                {usage.limits.maxLegs === null ? 'Unlimited' : usage.limits.maxLegs}
+              </strong>
+            </span>
+            <span className="text-slate-400">
+              OCR:{' '}
+              <strong className="text-slate-200 font-mono">
+                {usage.limits.dailyOcr === null
+                  ? 'Unlimited'
+                  : `${usage.ocrUsed}/${usage.limits.dailyOcr}`}
+              </strong>
+            </span>
+          </div>
+          {usage.tier !== 'vip' && (
+            <div className="flex items-center gap-2 shrink-0">
+              {usage.tier === 'visitor' && (
+                <Link
+                  href="/signup"
+                  className="rounded-lg border border-[#3A506B] bg-[#0B132B] px-3 py-1.5 font-bold text-slate-200 hover:border-emerald-400 transition"
+                >
+                  Free Sign Up (10/day)
+                </Link>
+              )}
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1 rounded-lg bg-linear-to-r from-amber-400 to-amber-500 px-3 py-1.5 font-black text-[#0B132B] hover:opacity-95 transition"
+              >
+                <Crown className="h-3.5 w-3.5" />
+                Go VIP Unlimited
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Step 1: Import Slip */}
       <section className="rounded-2xl border border-[#1C2541] bg-[#111C38]/90 p-5 sm:p-6 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#1C2541] pb-4">
@@ -514,23 +581,30 @@ export default function RemixWorkbench({
                     Split Into Slips
                   </label>
                   <div className="grid grid-cols-3 gap-1">
-                    {([1, 2, 3] as const).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => {
-                          setSplitCount(n);
-                          setGeneratedTickets(null);
-                        }}
-                        className={`rounded-lg py-1.5 text-xs font-bold border transition cursor-pointer ${
-                          splitCount === n
-                            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                            : 'border-[#1C2541] bg-[#0B132B] text-slate-300'
-                        }`}
-                      >
-                        {n === 1 ? '1 Slip' : `${n} Slips`}
-                      </button>
-                    ))}
+                    {([1, 2, 3] as const).map((n) => {
+                      const lockedByTier = n === 3 && usage?.limits.maxSplits === 2;
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          disabled={lockedByTier}
+                          title={lockedByTier ? 'Sign up free or upgrade to VIP to split into 3 slips' : undefined}
+                          onClick={() => {
+                            setSplitCount(n);
+                            setGeneratedTickets(null);
+                          }}
+                          className={`rounded-lg py-1.5 text-xs font-bold border transition ${
+                            lockedByTier
+                              ? 'border-[#1C2541] bg-[#0B132B]/50 text-slate-600 cursor-not-allowed'
+                              : splitCount === n
+                              ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300 cursor-pointer'
+                              : 'border-[#1C2541] bg-[#0B132B] text-slate-300 cursor-pointer'
+                          }`}
+                        >
+                          {n === 1 ? '1 Slip' : `${n} Slips`}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

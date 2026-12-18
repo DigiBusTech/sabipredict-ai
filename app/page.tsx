@@ -34,8 +34,27 @@ export default async function HomePage() {
   const todayStr = now.toISOString().split('T')[0];
   const tomorrowStr = tom.toISOString().split('T')[0];
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'SabiRemix',
+    applicationCategory: 'SportsApplication',
+    operatingSystem: 'Web',
+    description:
+      'Split long football accumulators into 2 or 3 balanced tickets, trim risky legs, filter odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'NGN',
+    },
+  };
+
   return (
     <div className="space-y-10 pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero Section */}
       <ScrollReveal><HeroSection content={homepageContent} /></ScrollReveal>
       {heroPromos.map((promo) => <ScrollReveal key={promo.id} className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"><PromoSlotCard slot={promo} locale={locale} /></ScrollReveal>)}
