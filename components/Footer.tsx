@@ -2,25 +2,19 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Activity, ShieldAlert, Cpu } from 'lucide-react';
+import { ShieldAlert, Cpu } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
+import SabiRemixLogo from '@/components/brand/SabiRemixLogo';
 
 export default function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-[#1C2541] bg-[#0B132B] text-slate-400">
+    <footer className="border-t border-[#1D293D] bg-[#070B12] text-slate-400">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-tr from-[#3A506B] to-[#48CAE4] text-[#0B132B]">
-                <Activity className="h-4 w-4 stroke-[2.5]" />
-              </div>
-              <span className="text-base font-black text-white">
-                SabiRemix <span className="text-emerald-400">PRO</span>
-              </span>
-            </div>
+            <SabiRemixLogo size="sm" />
             <p className="text-xs text-slate-400 max-w-md leading-relaxed">
               {t(
                 'footer.aboutText',

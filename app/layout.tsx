@@ -26,7 +26,7 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#090d16',
+  themeColor: '#070B12',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -88,7 +88,7 @@ export default async function RootLayout({
       lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col bg-[#0B132B] text-slate-100 font-sans selection:bg-[#48CAE4] selection:text-[#0B132B] overflow-x-hidden">
+      <body className="min-h-full flex flex-col bg-[#070B12] text-slate-100 font-sans selection:bg-emerald-400 selection:text-[#070B12] overflow-x-hidden">
         <AdSenseScript adSettings={adSettings} userProfile={profile} />
         <LanguageProvider initialLocale={locale}>
           <PwaProvider>

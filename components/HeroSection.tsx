@@ -12,7 +12,7 @@ export default function HeroSection({ content }: { content: HomepageContent }) {
   const localized = content.translations[locale] || content.translations.en || {};
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-[#1C2541] bg-[#0B132B] py-10 sm:py-16">
+    <section className="relative isolate overflow-hidden border-b border-[#1D293D] bg-[#070B12] py-10 sm:py-16">
       {content.hero_image_url && (
         <Image
           src={content.hero_image_url}
@@ -25,7 +25,7 @@ export default function HeroSection({ content }: { content: HomepageContent }) {
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-b from-[#0B132B]/90 via-[#0B132B]/95 to-[#0B132B]"
+        className="absolute inset-0 -z-10 bg-linear-to-b from-[#070B12]/90 via-[#070B12]/95 to-[#070B12]"
       />
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
@@ -37,7 +37,7 @@ export default function HeroSection({ content }: { content: HomepageContent }) {
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]">
             {localized.headline || 'Turn Risky 20-Leg Slips Into'}{' '}
-            <span className="bg-linear-to-r from-emerald-400 to-[#48CAE4] bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-emerald-400 via-emerald-300 to-amber-400 bg-clip-text text-transparent">
               {localized.headline_highlight || 'Clean, Winnable Tickets.'}
             </span>
           </h1>

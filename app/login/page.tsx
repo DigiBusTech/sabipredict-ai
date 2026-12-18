@@ -8,7 +8,7 @@ import { signInAction } from '@/app/actions/auth';
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirect') || '/';
+  const redirectTo = searchParams.get('redirect') || searchParams.get('next') || '/account';
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +35,7 @@ function LoginForm() {
           <Activity className="h-6 w-6 stroke-[2.5]" />
         </div>
         <h1 className="text-2xl font-black text-white tracking-tight">Welcome Back</h1>
-        <p className="text-xs text-slate-400 mt-1">Sign in to your SabiPredict AI account</p>
+        <p className="text-xs text-slate-400 mt-1">Sign in to your SabiRemix account</p>
       </div>
 
       {error && (

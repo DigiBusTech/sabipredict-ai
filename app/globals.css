@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0B132B;
+  --background: #070B12;
   --foreground: #F8FAFC;
+  --surface: #0E1522;
+  --border: #1D293D;
+  --accent: #10B981;
+  --accent-gold: #F59E0B;
 }
 
 body {
-  background: #0B132B;
+  background: #070B12;
   color: #F8FAFC;
   font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;

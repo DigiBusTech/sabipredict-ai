@@ -13,6 +13,7 @@ import { signOutAction } from '@/app/actions/auth';
 import InstallAppButton from '@/components/pwa/InstallAppButton';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
+import SabiRemixLogo from '@/components/brand/SabiRemixLogo';
 
 export default function Header({
   userProfile,
@@ -43,20 +44,13 @@ export default function Header({
   const siteTitle = branding?.site_name || 'SabiRemix';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1C2541] bg-[#0B132B]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#1D293D] bg-[#070B12]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2 group">
           {branding?.logo_url ? (
             <Image unoptimized src={branding.logo_url} alt={siteTitle} width={160} height={32} className="h-8 max-h-8 max-w-40 object-contain" />
           ) : (
-            <>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-tr from-[#3A506B] to-[#48CAE4] text-[#0B132B] shadow-sm">
-                <Activity className="h-4 w-4 stroke-[2.5]" />
-              </div>
-              <span className="text-lg font-black tracking-tight text-white">
-                {siteTitle} <span className="text-emerald-400">PRO</span>
-              </span>
-            </>
+            <SabiRemixLogo size="md" siteName={siteTitle} />
           )}
         </Link>
 
@@ -111,9 +105,10 @@ export default function Header({
                 <button
                   type="submit"
                   title={t('nav.signOut', 'Sign Out')}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2541] transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden lg:inline">{t('nav.signOut', 'Sign Out')}</span>
                 </button>
               </form>
             </div>
@@ -122,7 +117,7 @@ export default function Header({
               <Link href="/login" className="px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">
                 {t('nav.signIn', 'Sign In')}
               </Link>
-              <Link href="/signup" className="rounded-xl bg-[#48CAE4] px-3.5 py-1.5 text-xs font-bold text-[#0B132B] hover:bg-[#00B4D8] transition">
+              <Link href="/signup" className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-[#070B12] hover:bg-emerald-400 transition">
                 {t('nav.getStarted', 'Get Started')}
               </Link>
             </div>

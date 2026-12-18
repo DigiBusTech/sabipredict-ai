@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { 
   User, Crown, Shield, Calendar, CreditCard, 
   Sparkles, CheckCircle2, ArrowRight, Smartphone, LogOut,
-  LayoutDashboard, TrendingUp, MessageSquareQuote, Users, Settings
+  LayoutDashboard, TrendingUp, MessageSquareQuote, Users, Settings, Scissors
 } from 'lucide-react';
 import { getCurrentUserProfile } from '@/lib/db';
 import { signOutAction } from '@/app/actions/auth';
@@ -15,8 +15,8 @@ import { getPageMetadata } from '@/lib/site-content';
 
 export async function generateMetadata() {
   return getPageMetadata('/account', await getRequestLocale(), {
-    title: 'Dashboard | SabiPredict AI',
-    description: 'Manage your SabiPredict AI membership and account settings.',
+    title: 'Member Dashboard | SabiRemix',
+    description: 'Manage your SabiRemix ticket remixes, VIP predictions, and subscription.',
   });
 }
 
@@ -49,6 +49,7 @@ export default async function AccountPage() {
         <nav aria-label="Dashboard navigation" className="grid grid-cols-2 gap-1 rounded-xl border border-[#25314D] bg-[#111C38] p-2 lg:grid-cols-1">
           {[
             { href: '/account', label: 'Overview', icon: LayoutDashboard },
+            { href: '/remix', label: 'Ticket Remix', icon: Scissors },
             { href: '/predictions', label: 'Predictions', icon: TrendingUp },
             { href: '/vip', label: 'VIP Lounge', icon: Crown },
             { href: '/testimonials', label: 'Reviews', icon: MessageSquareQuote },
@@ -63,9 +64,41 @@ export default async function AccountPage() {
       </aside>
       <main className="min-w-0 space-y-8">
       <header className="flex items-center justify-between">
-        <div><p className="text-[10px] font-black uppercase tracking-wider text-[#48CAE4]">SabiPredict workspace</p><h1 className="mt-1 text-2xl font-black text-white">Dashboard</h1></div>
-        <span className="hidden rounded-full border border-[#34415E] bg-[#111C38] px-3 py-1 text-[10px] font-bold uppercase text-slate-300 sm:inline-flex">{profile.subscription_status}</span>
+        <div><p className="text-[10px] font-black uppercase tracking-wider text-emerald-400">SabiRemix Workspace</p><h1 className="mt-1 text-2xl font-black text-white">Member Dashboard</h1></div>
+        <span className="hidden rounded-full border border-[#1D293D] bg-[#0E1522] px-3 py-1 text-[10px] font-bold uppercase text-slate-300 sm:inline-flex">{profile.subscription_status}</span>
       </header>
+
+      {/* Ordered Quick-Action Workspace Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link href="/remix" className="rounded-xl border border-emerald-500/30 bg-[#0E1522] p-4 hover:border-emerald-400 transition group">
+          <div className="flex items-center justify-between">
+            <Scissors className="h-5 w-5 text-emerald-400" />
+            <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-emerald-400 transition" />
+          </div>
+          <div className="mt-3 text-sm font-bold text-white">Ticket Remix Studio</div>
+          <div className="mt-0.5 text-[11px] text-slate-400">
+            {isVipActive ? 'Unlimited remixes & OCR scans' : '10 daily remixes • 1 OCR/day'}
+          </div>
+        </Link>
+        <Link href="/predictions" className="rounded-xl border border-[#1D293D] bg-[#0E1522] p-4 hover:border-sky-400 transition group">
+          <div className="flex items-center justify-between">
+            <TrendingUp className="h-5 w-5 text-sky-400" />
+            <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-sky-400 transition" />
+          </div>
+          <div className="mt-3 text-sm font-bold text-white">Daily AI Predictions</div>
+          <div className="mt-0.5 text-[11px] text-slate-400">Today&apos;s football picks &amp; audit</div>
+        </Link>
+        <Link href={isVipActive ? '/vip' : '/pricing'} className="rounded-xl border border-amber-500/30 bg-[#0E1522] p-4 hover:border-amber-400 transition group">
+          <div className="flex items-center justify-between">
+            <Crown className="h-5 w-5 text-amber-400" />
+            <ArrowRight className="h-4 w-4 text-slate-500 group-hover:text-amber-400 transition" />
+          </div>
+          <div className="mt-3 text-sm font-bold text-white">{isVipActive ? 'VIP Lounge' : 'Upgrade to VIP Pro'}</div>
+          <div className="mt-0.5 text-[11px] text-slate-400">
+            {isVipActive ? 'Banker of the Day & VIP slips' : 'Unlock unlimited remix + VIP picks'}
+          </div>
+        </Link>
+      </div>
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#1C2541] bg-linear-to-r from-[#111C38] via-[#0B132B] to-[#111C38] p-6">
         <div className="flex items-center gap-4">

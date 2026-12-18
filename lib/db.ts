@@ -30,13 +30,46 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
 
-    const { data: profile } = await supabase
+    const admin = createAdminClient();
+    const { data: profile } = await admin
       .from('profiles')
       .select('*')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
 
-    return (profile as UserProfile) || null;
+    if (profile) {
+      return profile as UserProfile;
+    }
+
+    // Auto-heal missing profile row (e.g. signed up before schema trigger) so login always grants access
+    const fallbackProfile: UserProfile = {
+      id: user.id,
+      email: user.email || '',
+      full_name: (user.user_metadata?.full_name as string) || user.email?.split('@')[0] || 'Member',
+      role: 'free_user',
+      subscription_status: 'inactive',
+      subscription_tier: 'free',
+      created_at: user.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    try {
+      await admin.from('profiles').upsert(
+        {
+          id: fallbackProfile.id,
+          email: fallbackProfile.email,
+          full_name: fallbackProfile.full_name,
+          role: 'free_user',
+          subscription_status: 'inactive',
+          subscription_tier: 'free',
+        },
+        { onConflict: 'id' }
+      );
+    } catch {
+      // ignore if profiles table isn't ready
+    }
+
+    return fallbackProfile;
   } catch (error) {
     console.error('Error fetching current user profile:', error);
     return null;
