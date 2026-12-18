@@ -56,17 +56,36 @@ export async function savePaymentSettingsAction(settings: PaymentGatewaySettings
       return { success: false, message: 'Enter your Bachs webhook signing secret.' };
     }
   }
-  const success = await updateSystemSettings(
-    'payment_gateways',
-    settings,
-    'Bachs, Stripe, Paystack, and manual payment configuration'
-  );
+  const payload = {
+    key: 'payment_gateways',
+    value: settings,
+    description: 'Bachs, Stripe, Paystack, and manual payment configuration',
+    updated_at: new Date().toISOString(),
+  };
+
+  const admin = createAdminClient();
+  let { error } = await admin.from('system_settings').upsert(payload, { onConflict: 'key' });
+
+  if (error) {
+    const { createClient } = await import('@/utils/supabase/server');
+    const supabase = await createClient();
+    const fallback = await supabase.from('system_settings').upsert(payload, { onConflict: 'key' });
+    if (!fallback.error) {
+      error = null;
+    } else {
+      return {
+        success: false,
+        message: `Save failed: ${fallback.error.message} (Admin err: ${error.message})`,
+      };
+    }
+  }
+
   revalidatePath('/admin');
   revalidatePath('/pricing');
   revalidatePath('/account/billing');
   return {
-    success,
-    message: success
+    success: !error,
+    message: !error
       ? `Payment gateway configuration saved (Default: ${settings.active_provider.toUpperCase()}).`
       : 'Failed to save payment gateway configuration.',
   };
