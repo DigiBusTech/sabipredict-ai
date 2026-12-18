@@ -535,13 +535,28 @@ export async function updateSystemSettings(key: string, value: any, description?
 
 export async function getSubscriptionPlans(locale: Locale = 'en'): Promise<SubscriptionPlan[]> {
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
+    const admin = createAdminClient();
+    let { data, error } = await admin
       .from('subscription_plans')
       .select('*')
       .order('price', { ascending: true });
 
-    if (error) return [];
+    if (error || !data || data.length === 0) {
+      const supabase = await createClient();
+      const res = await supabase
+        .from('subscription_plans')
+        .select('*')
+        .order('price', { ascending: true });
+      if (!res.error && res.data && res.data.length > 0) {
+        data = res.data;
+        error = null;
+      }
+    }
+
+    if (error) {
+      console.error('getSubscriptionPlans error:', error.message);
+      return [];
+    }
     return ((data as SubscriptionPlan[]) || []).map((plan) => ({
       ...plan,
       name: plan.translations?.[locale]?.name || plan.name,
