@@ -232,7 +232,7 @@ To protect against short-term variance and inevitable model errors, professional
     'Bankroll Management',
     '6 min read',
     true
-,
+),
 (
     '55555555-5555-5555-5555-555555555503',
     'Why Conservative Betting Markets Deliver Higher Long-Term ROI',
@@ -250,6 +250,5 @@ By targeting selections with 75% to 88% historical hit rates, bankroll drawdowns
     'Betting Psychology',
     '4 min read',
     true
-)
 );
 

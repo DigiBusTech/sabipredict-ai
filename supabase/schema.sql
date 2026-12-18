@@ -725,12 +725,11 @@ INSERT INTO public.system_settings (key, value, description) VALUES
     'ai_llm_settings',
     '{"active_provider": "groq", "model": "llama-3.3-70b-versatile", "gemini_api_key": "", "groq_api_key": "", "system_prompt": "You are SabiPredict AI, an elite quantitative sports betting analyst. Evaluate the football fixture using Poisson expected goals (xG), recent team form, and head-to-head records. Propose a high-value betting market with estimated odds, probability, and a concise tactical rationale paragraph explaining why the selection has positive expected value (+EV)."}'::jsonb,
     'Active LLM provider (Gemini or Groq), model selection, and prompt template'
-,
+),
 (
     'site_branding',
-    '{"site_name": "SabiPredict AI", "site_tagline": "Quantitative Football Intelligence", "logo_url": "", "favicon_url": ""}'::jsonb,
+    '{"site_name": "SabiRemix", "site_tagline": "Multi-Bookmaker Bet Slip Remix & AI Predictions", "logo_url": "", "favicon_url": ""}'::jsonb,
     'Site branding configuration including logo and favicon'
-)
 )
 ON CONFLICT (key) DO NOTHING;
 
