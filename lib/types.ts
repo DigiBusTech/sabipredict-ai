@@ -146,9 +146,7 @@ export interface PendingSubscription {
 export interface PaymentGatewaySettings {
   active_provider: 'bachs' | 'paystack' | 'stripe' | 'manual';
   bachs_api_key?: string;
-  bachs_public_key?: string;
   bachs_webhook_secret?: string;
-  bachs_base_url?: string;
   stripe_public_key: string;
   stripe_secret_key: string;
   paystack_public_key: string;
@@ -411,10 +409,10 @@ export interface MatchAnalytics {
 export interface AdSettings {
   adsense_enabled: boolean;
   adsense_client_id: string; // e.g. ca-pub-XXXXXXXXXXXXXXXX
-  auto_ads_enabled: boolean;
   hide_for_vip: boolean;
   slots: {
     home_top?: string;
+    home_bottom?: string;
     remix_bottom?: string;
     predictions_feed?: string;
     footer_banner?: string;

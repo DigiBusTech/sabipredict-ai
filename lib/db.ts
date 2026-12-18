@@ -502,9 +502,19 @@ export async function getSystemSettings<T = any>(key: string): Promise<T | null>
       .eq('key', key)
       .single();
 
-    if (error || !data) return null;
+    if (error) {
+      if (error.code !== 'PGRST116') {
+        console.error(`System settings query failed for ${key}:`, error.message);
+      }
+      return null;
+    }
+    if (!data) return null;
     return data.value as T;
-  } catch {
+  } catch (error) {
+    console.error(
+      `System settings read failed for ${key}:`,
+      error instanceof Error ? error.message : error
+    );
     return null;
   }
 }
@@ -533,23 +543,28 @@ export async function updateSystemSettings(key: string, value: any, description?
 // SUBSCRIPTION PLANS
 // =============================================================================
 
-export async function getSubscriptionPlans(locale: Locale = 'en'): Promise<SubscriptionPlan[]> {
+export async function getSubscriptionPlans(
+  locale: Locale = 'en',
+  activeOnly = false
+): Promise<SubscriptionPlan[]> {
   try {
     const admin = createAdminClient();
-    let { data, error } = await admin
-      .from('subscription_plans')
-      .select('*')
-      .order('price', { ascending: true });
+    const adminQuery = admin.from('subscription_plans').select('*');
+    const filteredAdminQuery = activeOnly ? adminQuery.eq('is_active', true) : adminQuery;
+    let { data, error } = await filteredAdminQuery.order('price', { ascending: true });
 
     if (error || !data || data.length === 0) {
       const supabase = await createClient();
-      const res = await supabase
-        .from('subscription_plans')
-        .select('*')
-        .order('price', { ascending: true });
+      const fallbackQuery = supabase.from('subscription_plans').select('*');
+      const filteredFallbackQuery = activeOnly
+        ? fallbackQuery.eq('is_active', true)
+        : fallbackQuery;
+      const res = await filteredFallbackQuery.order('price', { ascending: true });
       if (!res.error && res.data && res.data.length > 0) {
         data = res.data;
         error = null;
+      } else if (res.error) {
+        console.error('getSubscriptionPlans fallback error:', res.error.message);
       }
     }
 
@@ -562,7 +577,11 @@ export async function getSubscriptionPlans(locale: Locale = 'en'): Promise<Subsc
       name: plan.translations?.[locale]?.name || plan.name,
       features: plan.translations?.[locale]?.features || plan.features,
     }));
-  } catch {
+  } catch (error) {
+    console.error(
+      'getSubscriptionPlans exception:',
+      error instanceof Error ? error.message : error
+    );
     return [];
   }
 }

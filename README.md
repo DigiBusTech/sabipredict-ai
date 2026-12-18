@@ -1,6 +1,6 @@
 # SabiPredict AI ⚽🤖
 
-**SabiPredict AI** is a production-grade, full-stack quantitative football analytics and sports prediction platform built with **Next.js 14+ (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase (PostgreSQL, Auth & Row Level Security)**.
+**SabiRemix** is a full-stack football bet-slip remixing and prediction platform built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase (PostgreSQL, Auth & Row Level Security)**.
 
 The platform ingests live fixture and odds data from the **Sportsmonks Football API v3**, calculates Expected Value ($+EV$) and Poisson expected goals ($xG$), stages predictions for administrative moderation, and serves them on a high-trust Deep Navy analytics interface featuring date-based navigation (**Yesterday**, **Today**, **Tomorrow**, and an interactive **Calendar Date Picker**).
 
@@ -103,6 +103,7 @@ Create a `.env.local` file with your credentials:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SITE_URL=https://your-deployed-domain.example
 
 # Sportsmonks Football API v3 (Optional: fallback generator runs if empty)
 SPORTSMONKS_API_KEY=your_sportsmonks_api_key_here
@@ -123,6 +124,7 @@ CRON_SECRET=sabipredict_secret_token_12345
 2. **Run Supabase Migrations**:
    - Open your [Supabase Dashboard](https://supabase.com).
    - Go to **SQL Editor** -> run the contents of `supabase/schema.sql`.
+   - For an existing database, apply each unapplied SQL file in `supabase/migrations/` in filename order. This repository does not apply migrations to the live project automatically.
    - Run the contents of `supabase/seed.sql` to populate sample fixtures, past settled outcomes, and blog posts.
 
 3. **Grant Admin Role to Your Account**:
@@ -143,6 +145,10 @@ CRON_SECRET=sabipredict_secret_token_12345
    npm run build
    npm run start
    ```
+
+6. **Configure Bachs Pay and AdSense**:
+   - In **Admin → API Management**, save the Bachs API key and webhook signing secret, then register `https://your-deployed-domain.example/api/webhooks/bachs` for `checkout.completed`. Bachs plan purchases are one-time; the plan interval is the access duration.
+   - In **Admin → Adverts**, set your AdSense publisher ID and ad slot IDs. The site publishes the corresponding `ads.txt` entry; Google account/site approval and ad-unit setup are still required.
 
 
 ---

@@ -3,7 +3,12 @@
 import React, { useEffect } from 'react';
 import type { AdSettings, UserProfile } from '@/lib/types';
 
-type SlotKey = 'home_top' | 'remix_bottom' | 'predictions_feed' | 'footer_banner';
+type SlotKey =
+  | 'home_top'
+  | 'home_bottom'
+  | 'remix_bottom'
+  | 'predictions_feed'
+  | 'footer_banner';
 
 export default function AdSlotBanner({
   slotKey,
@@ -23,7 +28,11 @@ export default function AdSlotBanner({
   const hideForVip = Boolean(adSettings?.hide_for_vip && isVip);
   const slotId = adSettings?.slots?.[slotKey]?.trim();
   const hasAdSense = Boolean(adSettings?.adsense_enabled && adSettings.adsense_client_id?.trim() && slotId);
-  const hasCustomBanner = Boolean(adSettings?.custom_banner_title?.trim() && adSettings?.custom_banner_url?.trim());
+  const hasCustomBanner = Boolean(
+    slotKey === 'footer_banner' &&
+      adSettings?.custom_banner_title?.trim() &&
+      adSettings?.custom_banner_url?.trim()
+  );
 
   useEffect(() => {
     if (!hasAdSense || hideForVip) return;

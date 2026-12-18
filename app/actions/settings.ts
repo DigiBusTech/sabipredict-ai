@@ -47,10 +47,18 @@ export async function saveSportsmonksSettingsAction(apiKey: string) {
 
 export async function savePaymentSettingsAction(settings: PaymentGatewaySettings) {
   await verifyAdmin();
+  if (settings.active_provider === 'bachs') {
+    if (!/^sk_(live|sandbox)_/.test(settings.bachs_api_key?.trim() || '')) {
+      return { success: false, message: 'Enter a Bachs live or sandbox API key.' };
+    }
+    if (!settings.bachs_webhook_secret?.trim().startsWith('whsec_')) {
+      return { success: false, message: 'Enter the Bachs webhook signing secret (whsec_...).' };
+    }
+  }
   const success = await updateSystemSettings(
     'payment_gateways',
     settings,
-    'Stripe, Paystack, and manual bank payment configuration'
+    'Bachs, Stripe, Paystack, and manual payment configuration'
   );
   revalidatePath('/admin');
   revalidatePath('/pricing');
@@ -134,9 +142,32 @@ export async function uploadBrandingAssetAction(formData: FormData) {
 
 export async function saveAdSettingsAction(settings: AdSettings) {
   await verifyAdmin();
+  const publisherId = settings.adsense_client_id?.trim() || '';
+  if (settings.adsense_enabled && !publisherId) {
+    return { success: false, message: 'Enter your Google AdSense publisher ID before enabling AdSense.' };
+  }
+  if (publisherId && !/^ca-pub-\d+$/.test(publisherId)) {
+    return { success: false, message: 'Publisher ID must use the format ca-pub- followed by digits.' };
+  }
+  if (
+    Object.values(settings.slots || {}).some(
+      (slotId) => slotId?.trim() && !/^\d+$/.test(slotId.trim())
+    )
+  ) {
+    return { success: false, message: 'Ad slot IDs must contain digits only.' };
+  }
+  const normalizedSettings: AdSettings = {
+    adsense_enabled: settings.adsense_enabled,
+    adsense_client_id: publisherId,
+    hide_for_vip: settings.hide_for_vip,
+    slots: settings.slots || {},
+    custom_banner_title: settings.custom_banner_title,
+    custom_banner_url: settings.custom_banner_url,
+    custom_banner_cta: settings.custom_banner_cta,
+  };
   const success = await updateSystemSettings(
     'ad_settings',
-    settings,
+    normalizedSettings,
     'Google AdSense publisher ID, ad slot IDs, and custom sponsor banner configuration'
   );
   revalidatePath('/');

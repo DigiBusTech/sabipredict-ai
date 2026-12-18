@@ -1,11 +1,9 @@
-const CACHE_NAME = 'sabipredicts-v1';
+const CACHE_NAME = 'sabiremix-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/predictions',
-  '/manifest.json',
+  '/manifest.webmanifest',
   '/icons/icon.svg',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg',
 ];
 
 self.addEventListener('install', (event) => {

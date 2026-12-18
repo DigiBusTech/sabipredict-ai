@@ -12,6 +12,7 @@ import { getCurrentUserProfile, getSiteBranding, getSystemSettings } from '@/lib
 import { getPageMetadata } from '@/lib/site-content';
 import type { AdSettings } from '@/lib/types';
 import AdSenseScript from '@/components/ads/AdSenseScript';
+import AdSlotBanner from '@/components/ads/AdSlotBanner';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,9 +66,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: String(managed.description || description),
     },
     robots: { index: true, follow: true },
-    manifest: '/manifest.json',
+    manifest: '/manifest.webmanifest',
     appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: branding?.site_name || 'SabiRemix' },
-    icons: { icon: branding?.favicon_url || '/icons/icon.svg', apple: branding?.favicon_url || '/icons/icon.svg' },
+    icons: { icon: branding?.favicon_url || '/icons/icon.svg', apple: '/icons/icon-192.png' },
   };
 }
 
@@ -94,6 +95,7 @@ export default async function RootLayout({
           <PwaProvider>
             <Header userProfile={profile} branding={branding} />
             <main className="flex-1 pb-24 md:pb-0 overflow-x-hidden">{children}</main>
+            <AdSlotBanner slotKey="footer_banner" adSettings={adSettings} userProfile={profile} />
             <Footer />
             <MobileBottomBar userProfile={profile} />
             <SocialProofToast />

@@ -1,95 +1,118 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { getSystemSettings } from '@/lib/db';
-import type { BillingInterval, PaymentGatewaySettings } from '@/lib/types';
+import type { PaymentGatewaySettings } from '@/lib/types';
 
-function computeVipUntil(interval: BillingInterval = 'monthly'): string {
-  const now = new Date();
-  if (interval === 'weekly') now.setDate(now.getDate() + 7);
-  else if (interval === 'yearly') now.setFullYear(now.getFullYear() + 1);
-  else if (interval === 'lifetime') now.setFullYear(now.getFullYear() + 99);
-  else now.setMonth(now.getMonth() + 1);
-  return now.toISOString();
+const SIGNATURE_TOLERANCE_SECONDS = 300;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function verifySignature(rawBody: string, signatureHeader: string | null, secret: string): boolean {
-  if (!secret) return true; // If admin hasn't set a webhook secret yet, allow payload processing
-  if (!signatureHeader) return false;
-  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
-  const cleanSig = signatureHeader.replace(/^sha256=/i, '').trim();
-  try {
-    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(cleanSig));
-  } catch {
+function matchesSignature(rawBody: string, timestamp: string, signature: string, secret: string): boolean {
+  if (!/^\d+$/.test(timestamp) || !/^[a-f0-9]{64}$/i.test(signature)) return false;
+
+  const timestampSeconds = Number(timestamp);
+  if (
+    !Number.isSafeInteger(timestampSeconds) ||
+    Math.abs(Math.floor(Date.now() / 1000) - timestampSeconds) > SIGNATURE_TOLERANCE_SECONDS
+  ) {
     return false;
   }
+
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest();
+  const received = Buffer.from(signature, 'hex');
+  return received.length === expected.length && crypto.timingSafeEqual(expected, received);
+}
+
+function verifySignature(headers: Headers, rawBody: string, secret: string): boolean {
+  if (!secret) return false;
+
+  const signatureV2 = headers.get('x-bachs-signature-v2');
+  if (signatureV2) {
+    const parts = signatureV2.split(',').map((part) => part.trim().split('=', 2));
+    const timestamp = parts.find(([key]) => key === 't')?.[1];
+    const signatures = parts
+      .filter(([key]) => key === 'v1')
+      .map(([, value]) => value)
+      .filter((value): value is string => Boolean(value));
+
+    return Boolean(
+      timestamp && signatures.some((signature) => matchesSignature(rawBody, timestamp, signature, secret))
+    );
+  }
+
+  const timestamp = headers.get('x-bachs-timestamp');
+  const signature = headers.get('x-bachs-signature');
+  return Boolean(
+    timestamp &&
+      signature &&
+      matchesSignature(rawBody, timestamp, signature, secret)
+  );
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    const rawBody = await req.text();
-    const paymentSettings = await getSystemSettings<PaymentGatewaySettings>('payment_gateways');
-    const webhookSecret = paymentSettings?.bachs_webhook_secret?.trim() || '';
+  const rawBody = await req.text();
+  const paymentSettings = await getSystemSettings<PaymentGatewaySettings>('payment_gateways');
+  const webhookSecret = paymentSettings?.bachs_webhook_secret?.trim();
 
-    const sigHeader =
-      req.headers.get('x-bachs-signature') ||
-      req.headers.get('bachs-signature') ||
-      req.headers.get('x-webhook-signature');
-
-    if (!verifySignature(rawBody, sigHeader, webhookSecret)) {
-      return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 401 });
-    }
-
-    const payload = JSON.parse(rawBody);
-    const eventType = String(payload?.event || payload?.type || '').toLowerCase();
-    const data = payload?.data || payload;
-    const metadata = data?.metadata || payload?.metadata || {};
-    const userId = metadata?.user_id as string | undefined;
-    const customerEmail = (data?.customer_email || data?.email || metadata?.email) as string | undefined;
-    const planId = (metadata?.plan_id || data?.plan_id) as string | undefined;
-    const interval = ((metadata?.interval || data?.billing_interval || 'monthly') as BillingInterval);
-
-    const admin = createAdminClient();
-
-    if (
-      eventType.includes('succeeded') ||
-      eventType.includes('completed') ||
-      eventType.includes('paid') ||
-      eventType.includes('activated')
-    ) {
-      const updatePayload = {
-        role: 'vip_user',
-        subscription_status: 'active',
-        subscription_tier: 'vip',
-        current_plan_id: planId || null,
-        vip_until: computeVipUntil(interval),
-        updated_at: new Date().toISOString(),
-      };
-
-      if (userId) {
-        await admin.from('profiles').update(updatePayload).eq('id', userId);
-      } else if (customerEmail) {
-        await admin.from('profiles').update(updatePayload).eq('email', customerEmail);
-      }
-    } else if (eventType.includes('canceled') || eventType.includes('cancelled')) {
-      if (userId) {
-        await admin
-          .from('profiles')
-          .update({ subscription_status: 'canceled', updated_at: new Date().toISOString() })
-          .eq('id', userId);
-      } else if (customerEmail) {
-        await admin
-          .from('profiles')
-          .update({ subscription_status: 'canceled', updated_at: new Date().toISOString() })
-          .eq('email', customerEmail);
-      }
-    }
-
-    return NextResponse.json({ received: true });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Webhook processing error.' },
-      { status: 400 }
-    );
+  if (!webhookSecret) {
+    return NextResponse.json({ error: 'Bachs webhook signing secret is not configured.' }, { status: 503 });
   }
+  if (!verifySignature(req.headers, rawBody, webhookSecret)) {
+    return NextResponse.json({ error: 'Invalid or expired Bachs webhook signature.' }, { status: 401 });
+  }
+
+  let payload: unknown;
+  try {
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: 'Invalid webhook JSON.' }, { status: 400 });
+  }
+
+  if (!isRecord(payload) || typeof payload.id !== 'string' || typeof payload.type !== 'string') {
+    return NextResponse.json({ error: 'Invalid Bachs event payload.' }, { status: 400 });
+  }
+  if (payload.type !== 'checkout.completed') {
+    return NextResponse.json({ received: true, ignored: true });
+  }
+
+  const data = isRecord(payload.data) ? payload.data : {};
+  const metadata = isRecord(data.metadata) ? data.metadata : {};
+  if (String(data.payment_status || '').toLowerCase() !== 'paid' || metadata.integration !== 'sabiremix') {
+    return NextResponse.json({ received: true, ignored: true });
+  }
+
+  const userId = typeof metadata.user_id === 'string' ? metadata.user_id : '';
+  const planId = typeof metadata.plan_id === 'string' ? metadata.plan_id : '';
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId) ||
+    !planId
+  ) {
+    return NextResponse.json({ error: 'Bachs event is missing valid SabiRemix checkout metadata.' }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+  const { data: fulfilled, error } = await admin.rpc('fulfill_bachs_checkout_event', {
+    p_event_id: payload.id,
+    p_user_id: userId,
+    p_plan_id: planId,
+  });
+  if (error) {
+    console.error('Bachs checkout fulfillment failed:', error.message);
+    return NextResponse.json({ error: 'Unable to fulfill Bachs checkout event.' }, { status: 500 });
+  }
+
+  if (fulfilled) {
+    revalidatePath('/account');
+    revalidatePath('/account/billing');
+    revalidatePath('/pricing');
+  }
+
+  return NextResponse.json({ received: true, duplicate: !fulfilled });
 }

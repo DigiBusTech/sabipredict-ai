@@ -38,14 +38,14 @@ const PRICING_FAQS = [
   },
   {
     q: 'How do I pay for VIP Pro?',
-    a: 'You can pay via Bachs Pay, Paystack, Stripe, or direct bank transfer depending on the active gateway—and your VIP access activates immediately upon confirmation.',
+    a: 'You can pay via Bachs Pay, Paystack, Stripe, or direct bank transfer depending on the active gateway. Paid plans are one-time purchases; the selected interval determines your VIP access duration, and Bachs payments do not auto-renew.',
   },
 ];
 
 export default async function PricingPage() {
   const locale = await getRequestLocale();
   const [plans, profile, paymentSettings, manualMethods, promos] = await Promise.all([
-    getSubscriptionPlans(locale),
+    getSubscriptionPlans(locale, true),
     getCurrentUserProfile(),
     getSystemSettings<PaymentGatewaySettings>('payment_gateways'),
     getManualPaymentMethods(true),

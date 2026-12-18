@@ -1,6 +1,8 @@
 import React from 'react';
 import PredictionsFeed from '@/components/PredictionsFeed';
-import { getCurrentUserProfile } from '@/lib/db';
+import AdSlotBanner from '@/components/ads/AdSlotBanner';
+import { getCurrentUserProfile, getSystemSettings } from '@/lib/db';
+import type { AdSettings } from '@/lib/types';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { getPageMetadata } from '@/lib/site-content';
 
@@ -12,7 +14,10 @@ export async function generateMetadata() {
 }
 
 export default async function PredictionsPage() {
-  const profile = await getCurrentUserProfile();
+  const [profile, adSettings] = await Promise.all([
+    getCurrentUserProfile(),
+    getSystemSettings<AdSettings>('ad_settings'),
+  ]);
 
   const now = new Date();
   const yest = new Date(now);
@@ -42,6 +47,7 @@ export default async function PredictionsPage() {
         tomorrowStr={tomorrowStr}
         userProfile={profile}
       />
+      <AdSlotBanner slotKey="predictions_feed" adSettings={adSettings} userProfile={profile} />
     </div>
   );
 }

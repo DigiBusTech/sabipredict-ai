@@ -46,9 +46,7 @@ export default function ApiTab({
     paymentSettings?.active_provider || 'bachs'
   );
   const [bachsApiKey, setBachsApiKey] = useState(paymentSettings?.bachs_api_key || '');
-  const [bachsPublicKey, setBachsPublicKey] = useState(paymentSettings?.bachs_public_key || '');
   const [bachsWebhookSecret, setBachsWebhookSecret] = useState(paymentSettings?.bachs_webhook_secret || '');
-  const [bachsBaseUrl, setBachsBaseUrl] = useState(paymentSettings?.bachs_base_url || 'https://api.bachs.io');
   const [stripePublic, setStripePublic] = useState(paymentSettings?.stripe_public_key || '');
   const [stripeSecret, setStripeSecret] = useState(paymentSettings?.stripe_secret_key || '');
   const [paystackPublic, setPaystackPublic] = useState(paymentSettings?.paystack_public_key || '');
@@ -152,9 +150,7 @@ export default function ApiTab({
       const res = await savePaymentSettingsAction({
         active_provider: activePayment,
         bachs_api_key: bachsApiKey,
-        bachs_public_key: bachsPublicKey,
         bachs_webhook_secret: bachsWebhookSecret,
-        bachs_base_url: bachsBaseUrl,
         stripe_public_key: stripePublic,
         stripe_secret_key: stripeSecret,
         paystack_public_key: paystackPublic,
@@ -268,30 +264,21 @@ export default function ApiTab({
         {activePayment === 'bachs' && (
           <div className="space-y-3 rounded-xl border border-emerald-500/25 bg-[#0B132B] p-4">
             <div className="text-[11px] font-bold text-emerald-300">
-              Bachs Live Billing &amp; Webhook Configuration
+              Bachs Checkout &amp; Webhook Configuration
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Bachs Secret / API Key</label>
+                <label className="block text-[11px] text-slate-400 mb-1">Bachs API Key</label>
                 <input
                   type="password"
                   value={bachsApiKey}
                   onChange={(e) => setBachsApiKey(e.target.value)}
-                  placeholder="sk_live_... or bachs secret key"
+                  placeholder="sk_live_... or sk_sandbox_..."
                   className="w-full rounded-xl bg-[#111C38] border border-[#223156] px-3 py-2 text-white font-mono"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Bachs Public Key (Optional)</label>
-                <input
-                  value={bachsPublicKey}
-                  onChange={(e) => setBachsPublicKey(e.target.value)}
-                  placeholder="pk_live_..."
-                  className="w-full rounded-xl bg-[#111C38] border border-[#223156] px-3 py-2 text-white font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Bachs Webhook Secret</label>
+                <label className="block text-[11px] text-slate-400 mb-1">Bachs Webhook Signing Secret</label>
                 <input
                   type="password"
                   value={bachsWebhookSecret}
@@ -300,23 +287,18 @@ export default function ApiTab({
                   className="w-full rounded-xl bg-[#111C38] border border-[#223156] px-3 py-2 text-white font-mono"
                 />
               </div>
-              <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Bachs API Base URL</label>
-                <select
-                  value={bachsBaseUrl}
-                  onChange={(e) => setBachsBaseUrl(e.target.value)}
-                  className="w-full rounded-xl bg-[#111C38] border border-[#223156] px-3 py-2 text-white font-mono"
-                >
-                  <option value="https://api.bachs.io">https://api.bachs.io (Live)</option>
-                  <option value="https://sandbox-api.bachs.io">https://sandbox-api.bachs.io (Sandbox)</option>
-                </select>
-              </div>
             </div>
-            <div className="text-[11px] text-slate-400">
-              Webhook Endpoint URL:{' '}
-              <code className="rounded bg-[#111C38] px-2 py-0.5 text-emerald-300 select-all">
-                /api/webhooks/bachs
-              </code>
+            <div className="space-y-1 text-[11px] text-slate-400">
+              <p>
+                Webhook endpoint: configure your deployed site URL followed by
+                {' '}
+                <code className="rounded bg-[#111C38] px-2 py-0.5 text-emerald-300 select-all">
+                  /api/webhooks/bachs
+                </code>
+              </p>
+              <p>Subscribe to the Bachs <code>checkout.completed</code> event. Sandbox/live API host is selected from the API key prefix.</p>
+              <p>Bachs payments are one-time; the plan interval sets the VIP access duration, with no automatic renewal.</p>
+              <p>Set <code>NEXT_PUBLIC_SITE_URL</code> to your public HTTPS site URL for checkout return links.</p>
             </div>
           </div>
         )}

@@ -189,7 +189,7 @@ export default function PricingClient({
 
   return (
     <div className="space-y-10">
-      <div className="flex justify-center" role="group" aria-label="Billing interval">
+      <div className="flex justify-center" role="group" aria-label="Access duration">
         <div className="inline-flex flex-wrap justify-center gap-1 rounded-xl border border-[#1C2541] bg-[#111C38] p-1">
           {(['weekly', 'monthly', 'yearly', 'lifetime'] as BillingInterval[]).map((interval) => (
             <button key={interval} type="button" onClick={() => setBillingInterval(interval)} aria-pressed={billingInterval === interval}
@@ -201,7 +201,7 @@ export default function PricingClient({
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {visiblePlans.length === 0 ? (
-          <p className="col-span-full rounded-xl border border-dashed border-[#33415F] p-8 text-center text-sm text-slate-400">No plans are currently available for this billing interval.</p>
+          <p className="col-span-full rounded-xl border border-dashed border-[#33415F] p-8 text-center text-sm text-slate-400">No plans are currently available for this access duration.</p>
         ) : visiblePlans.map((plan) => {
           const isVipPlan = plan.tier !== 'free' && !plan.id.toLowerCase().includes('free');
           return (
@@ -224,7 +224,11 @@ export default function PricingClient({
 
                 <div className="mb-5 flex items-baseline gap-1">
                   <span className="text-3xl font-black text-white">${Number(plan.price).toFixed(2)}</span>
-                  <span className="text-xs text-slate-400">/{plan.interval}</span>
+                  <span className="text-xs text-slate-400">
+                    {Number(plan.price) > 0
+                      ? `One-time · ${plan.interval} access`
+                      : plan.interval}
+                  </span>
                 </div>
 
                 <ul className="space-y-2.5 text-xs text-slate-300">
@@ -276,7 +280,7 @@ export default function PricingClient({
                   <span className="text-2xl font-black text-cyan-400">
                     ${Number(selectedPlan.price).toFixed(2)}
                   </span>
-                  <span>/ {selectedPlan.interval}</span>
+                  <span>One-time payment · {selectedPlan.interval} access</span>
                 </div>
               </div>
 

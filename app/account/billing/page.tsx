@@ -41,7 +41,7 @@ export default async function AccountBillingPage({
   }
 
   const [plans, paymentSettings, manualMethods] = await Promise.all([
-    getSubscriptionPlans(locale),
+    getSubscriptionPlans(locale, true),
     getSystemSettings<PaymentGatewaySettings>('payment_gateways'),
     getManualPaymentMethods(true),
   ]);
@@ -67,7 +67,7 @@ export default async function AccountBillingPage({
             Billing &amp; Subscription Management
           </h1>
           <p className="text-xs text-slate-400">
-            Switch between Weekly, Monthly, Yearly, or Lifetime plans, or manage your active VIP membership.
+            Each paid plan is a one-time purchase. Its interval determines your VIP access duration; plans do not auto-renew.
           </p>
         </div>
       </div>
@@ -138,14 +138,14 @@ export default async function AccountBillingPage({
         <div>
           <h2 className="text-lg font-black text-white">Choose or Switch Plan</h2>
           <p className="text-xs text-slate-400">
-            All plans are managed dynamically from the Admin dashboard and billed securely via{' '}
+            Plans are managed from the Admin dashboard and payments are processed securely via{' '}
             <span className="text-emerald-400 font-bold uppercase">{activeGateway}</span>.
           </p>
         </div>
 
         {plans.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#1D293D] bg-[#0E1522] p-8 text-center text-xs text-slate-400">
-            No active subscription plans found in the database yet. Admins can create Weekly, Monthly, or Yearly plans in <strong>Admin → Subscription Plans</strong>.
+            No active VIP plans found in the database yet. Admins can create weekly, monthly, yearly, or lifetime access plans in <strong>Admin → Subscription Plans</strong>.
           </div>
         ) : (
           <PricingClient

@@ -8,10 +8,10 @@ import { saveAdSettingsAction } from '@/app/actions/settings';
 const DEFAULT_AD_SETTINGS: AdSettings = {
   adsense_enabled: false,
   adsense_client_id: '',
-  auto_ads_enabled: true,
   hide_for_vip: true,
   slots: {
     home_top: '',
+    home_bottom: '',
     remix_bottom: '',
     predictions_feed: '',
     footer_banner: '',
@@ -46,7 +46,7 @@ export default function AdvertsTab({
       if (res.success) {
         setStatusMsg({ type: 'ok', text: res.message });
       } else {
-        setStatusMsg({ type: 'err', text: 'Failed to save advert settings.' });
+        setStatusMsg({ type: 'err', text: res.message });
       }
     } catch (err: any) {
       setStatusMsg({ type: 'err', text: err?.message || 'Error saving settings.' });
@@ -91,22 +91,13 @@ export default function AdvertsTab({
       )}
 
       {/* Toggles */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="flex items-center justify-between rounded-xl border border-[#1C2541] bg-[#0B132B] p-3.5 text-xs cursor-pointer">
           <span className="font-bold text-white">Enable Google AdSense</span>
           <input
             type="checkbox"
             checked={settings.adsense_enabled}
             onChange={(e) => setSettings({ ...settings, adsense_enabled: e.target.checked })}
-            className="h-4 w-4 accent-emerald-400"
-          />
-        </label>
-        <label className="flex items-center justify-between rounded-xl border border-[#1C2541] bg-[#0B132B] p-3.5 text-xs cursor-pointer">
-          <span className="font-bold text-white">Enable Auto Ads</span>
-          <input
-            type="checkbox"
-            checked={settings.auto_ads_enabled}
-            onChange={(e) => setSettings({ ...settings, auto_ads_enabled: e.target.checked })}
             className="h-4 w-4 accent-emerald-400"
           />
         </label>
@@ -120,6 +111,9 @@ export default function AdvertsTab({
           />
         </label>
       </div>
+      <p className="text-[11px] text-slate-400">
+        Auto Ads are controlled in your Google AdSense account. This setting loads AdSense on the site and configures the manual ad slots below.
+      </p>
 
       {/* Publisher ID & Slot IDs */}
       <div className="space-y-4">
@@ -134,9 +128,26 @@ export default function AdvertsTab({
             placeholder="ca-pub-1234567890123456"
             className="w-full rounded-xl border border-[#3A506B] bg-[#0B132B] px-3.5 py-2 text-xs font-mono text-white focus:border-[#48CAE4] focus:outline-none"
           />
+          <p className="mt-1 text-[10px] text-slate-500">
+            When configured, the site also publishes the matching Google entry at <code>/ads.txt</code>.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5">
+              Home Bottom Ad Slot ID
+            </label>
+            <input
+              type="text"
+              value={settings.slots.home_bottom || ''}
+              onChange={(e) =>
+                setSettings({ ...settings, slots: { ...settings.slots, home_bottom: e.target.value } })
+              }
+              placeholder="e.g. 1234567890"
+              className="w-full rounded-xl border border-[#3A506B] bg-[#0B132B] px-3.5 py-2 text-xs font-mono text-white focus:border-[#48CAE4] focus:outline-none"
+            />
+          </div>
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">
               Home Top Ad Slot ID
@@ -202,7 +213,7 @@ export default function AdvertsTab({
       {/* Fallback / Direct Sponsor Banner */}
       <div className="border-t border-[#1C2541] pt-4 space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Direct Sponsor Fallback Banner (Used when AdSense is off)
+          Direct Sponsor Fallback Banner (Shown when no footer AdSense slot is configured)
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input

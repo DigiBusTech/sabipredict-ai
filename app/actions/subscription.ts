@@ -43,30 +43,57 @@ export async function createCheckoutSessionAction(planId: string, providerOverri
 
   if (provider === 'bachs') {
     const apiKey = paymentSettings?.bachs_api_key?.trim();
-    const baseUrl = (paymentSettings?.bachs_base_url?.trim() || 'https://api.bachs.io').replace(/\/$/, '');
-    if (!apiKey) {
-      return { error: 'Bachs API key is not configured yet in Admin → API Management.' };
+    if (!apiKey || !paymentSettings?.bachs_webhook_secret?.trim()) {
+      return { error: 'Configure the Bachs API key and webhook signing secret in Admin → API Management.' };
+    }
+    const apiBaseUrl = apiKey.startsWith('sk_sandbox_')
+      ? 'https://sandbox-api.bachs.io'
+      : apiKey.startsWith('sk_live_')
+        ? 'https://api.bachs.io'
+        : null;
+    if (!apiBaseUrl) return { error: 'The Bachs API key must start with sk_live_ or sk_sandbox_.' };
+    const expectedCheckoutHost = apiKey.startsWith('sk_sandbox_')
+      ? 'sandbox-checkout.bachs.io'
+      : 'checkout.bachs.io';
+    if (!user.email) return { error: 'A valid email address is required for Bachs checkout.' };
+
+    const configuredSiteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '');
+    let returnUrls: { success_url: string; cancel_url: string } | undefined;
+    if (configuredSiteUrl) {
+      let siteOrigin: URL;
+      try {
+        siteOrigin = new URL(configuredSiteUrl);
+      } catch {
+        return { error: 'NEXT_PUBLIC_SITE_URL must be a valid public HTTPS URL.' };
+      }
+      if (siteOrigin.protocol !== 'https:' || siteOrigin.hostname === 'localhost') {
+        return { error: 'NEXT_PUBLIC_SITE_URL must be a public HTTPS URL for Bachs checkout returns.' };
+      }
+      returnUrls = {
+        success_url: new URL('/account/billing?checkout=success', siteOrigin).toString(),
+        cancel_url: new URL('/account/billing?checkout=canceled', siteOrigin).toString(),
+      };
     }
 
     try {
       const payload = {
-        amount: Number(plan.price),
-        currency: plan.currency || 'USD',
-        billing: 'subscription',
-        billing_interval: plan.interval,
-        product_name: plan.name,
-        customer_email: user.email,
-        success_url: `${siteUrl}/account/billing?checkout=success&plan=${encodeURIComponent(plan.id)}`,
-        cancel_url: `${siteUrl}/account/billing?checkout=canceled`,
+        pricing: {
+          amount: Number(plan.price).toFixed(2),
+          currency: plan.currency || 'USD',
+        },
+        customer: { email: user.email },
+        ...returnUrls,
         metadata: {
+          integration: 'sabiremix',
           user_id: user.id,
-          email: user.email,
           plan_id: plan.id,
           interval: plan.interval,
         },
       };
 
-      const res = await fetch(`${baseUrl}/v1/checkout/sessions`, {
+      const res = await fetch(`${apiBaseUrl}/v1/checkout-sessions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -77,17 +104,29 @@ export async function createCheckoutSessionAction(planId: string, providerOverri
       });
 
       const data = await res.json().catch(() => ({}));
-      const checkoutUrl = data?.url || data?.checkout_url || data?.data?.url || data?.data?.checkout_url;
+      const checkoutUrl = data?.checkout_url;
       if (!res.ok || !checkoutUrl) {
         return {
-          error: data?.message || data?.error || `Bachs checkout failed (${res.status}). Check your Bachs API key & URL.`,
+          error: data?.detail || data?.message || data?.error || `Bachs checkout failed (${res.status}).`,
         };
+      }
+      let parsedCheckoutUrl: URL;
+      try {
+        parsedCheckoutUrl = new URL(checkoutUrl);
+      } catch {
+        return { error: 'Bachs returned an invalid checkout URL.' };
+      }
+      if (
+        parsedCheckoutUrl.protocol !== 'https:' ||
+        parsedCheckoutUrl.hostname !== expectedCheckoutHost
+      ) {
+        return { error: 'Bachs returned an unexpected checkout URL host.' };
       }
 
       return {
         provider: 'bachs',
-        checkoutUrl,
-        sessionId: data?.id || data?.data?.id,
+        checkoutUrl: parsedCheckoutUrl.toString(),
+        sessionId: data?.checkout_id,
         message: 'Redirecting to Bachs live checkout...',
       };
     } catch (err) {

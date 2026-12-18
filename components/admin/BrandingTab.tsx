@@ -10,9 +10,10 @@ export default function BrandingTab({
 }: {
   initialSettings?: SiteBrandingSettings | null;
 }) {
-  const [siteName, setSiteName] = useState(initialSettings?.site_name || 'SabiPredict AI');
+  const [siteName, setSiteName] = useState(initialSettings?.site_name || 'SabiRemix');
   const [siteTagline, setSiteTagline] = useState(
-    initialSettings?.site_tagline || 'Quantitative Football Intelligence & Predictive xG Analytics'
+    initialSettings?.site_tagline ||
+      'Split, trim, filter, and translate bet slips across bookmakers.'
   );
   const [logoUrl, setLogoUrl] = useState(initialSettings?.logo_url || '');
   const [faviconUrl, setFaviconUrl] = useState(initialSettings?.favicon_url || '');
@@ -109,7 +110,7 @@ export default function BrandingTab({
               type="text"
               value={siteName}
               onChange={(e) => setSiteName(e.target.value)}
-              placeholder="e.g. SabiPredict AI"
+              placeholder="e.g. SabiRemix"
               required
               className="w-full rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white"
             />
@@ -191,11 +192,11 @@ export default function BrandingTab({
 
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0B132B] border border-[#223156] p-1.5 overflow-hidden">
-              {faviconUrl ? (
-                <img src={faviconUrl} alt="Favicon Preview" className="h-full w-full object-contain" />
-              ) : (
-                <span className="text-[9px] text-slate-500 italic">None</span>
-              )}
+              <img
+                src={faviconUrl || '/icons/icon.svg'}
+                alt="Favicon Preview"
+                className="h-full w-full object-contain"
+              />
             </div>
 
             <div className="flex-1 w-full space-y-2">
@@ -203,7 +204,7 @@ export default function BrandingTab({
                 type="text"
                 value={faviconUrl}
                 onChange={(e) => setFaviconUrl(e.target.value)}
-                placeholder="https://... or upload favicon"
+                placeholder="Default: /icons/icon.svg, or enter/upload a new favicon"
                 className="w-full rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white font-mono text-[11px]"
               />
 

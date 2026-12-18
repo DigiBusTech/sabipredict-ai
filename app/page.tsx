@@ -69,7 +69,7 @@ export default async function HomePage() {
           <RemixWorkbench />
         </section>
       </ScrollReveal>
-      <AdSlotBanner slotKey="remix_bottom" adSettings={adSettings} userProfile={profile} />
+      <AdSlotBanner slotKey="home_bottom" adSettings={adSettings} userProfile={profile} />
 
       {/* Main Core Date-Filtered Predictions Section */}
       <ScrollReveal><section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
