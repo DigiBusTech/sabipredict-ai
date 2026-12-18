@@ -3,8 +3,10 @@ import { getCurrentUserProfile } from '@/lib/db';
 import { ShieldCheck, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
-  title: 'Admin Super-Dashboard | SabiPredict AI',
+  title: 'Admin Super-Dashboard | SabiRemix',
   description: 'Control panel for AI prediction moderation, Sportsmonks ingestion, LLM settings, and blogging.',
 };
 

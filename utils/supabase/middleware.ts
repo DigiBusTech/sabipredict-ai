@@ -51,7 +51,7 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Query user profile role using admin client (bypasses RLS)
+    // Query user profile role using admin client, with session-client & email fallbacks
     const adminClient = createAdminClient();
     let { data: profile } = await adminClient
       .from('profiles')
@@ -59,11 +59,20 @@ export async function updateSession(request: NextRequest) {
       .eq('id', user.id)
       .maybeSingle();
 
+    if (!profile) {
+      const ownRes = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .maybeSingle();
+      profile = ownRes.data;
+    }
+
     if (!profile && user.email) {
       const byEmail = await adminClient
         .from('profiles')
         .select('role')
-        .eq('email', user.email)
+        .ilike('email', user.email)
         .maybeSingle();
       profile = byEmail.data;
     }
