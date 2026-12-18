@@ -495,12 +495,25 @@ export async function deleteBlogPost(id: string): Promise<boolean> {
 
 export async function getSystemSettings<T = any>(key: string): Promise<T | null> {
   try {
-    const supabase = createAdminClient();
-    const { data, error } = await supabase
+    const admin = createAdminClient();
+    let { data, error } = await admin
       .from('system_settings')
       .select('value')
       .eq('key', key)
-      .single();
+      .maybeSingle();
+
+    if (error || !data) {
+      const supabase = await createClient();
+      const res = await supabase
+        .from('system_settings')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+      if (!res.error && res.data) {
+        data = res.data;
+        error = null;
+      }
+    }
 
     if (error) {
       if (error.code !== 'PGRST116') {
@@ -521,7 +534,6 @@ export async function getSystemSettings<T = any>(key: string): Promise<T | null>
 
 export async function updateSystemSettings(key: string, value: any, description?: string): Promise<boolean> {
   try {
-    const supabase = createAdminClient();
     const payload: any = {
       key,
       value,
@@ -529,9 +541,22 @@ export async function updateSystemSettings(key: string, value: any, description?
     };
     if (description) payload.description = description;
 
-    const { error } = await supabase
+    const admin = createAdminClient();
+    let { error } = await admin
       .from('system_settings')
       .upsert(payload, { onConflict: 'key' });
+
+    if (error) {
+      console.error(`Admin updateSystemSettings failed for ${key}:`, error.message);
+      const supabase = await createClient();
+      const fallback = await supabase
+        .from('system_settings')
+        .upsert(payload, { onConflict: 'key' });
+      error = fallback.error;
+      if (error) {
+        console.error(`Session updateSystemSettings failed for ${key}:`, error.message);
+      }
+    }
 
     return !error;
   } catch {

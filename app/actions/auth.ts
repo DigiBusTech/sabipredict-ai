@@ -5,6 +5,7 @@ import { createAdminClient } from '@/utils/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { UserProfile } from '@/lib/types';
+import { getCurrentUserProfile } from '@/lib/db';
 import { User } from '@supabase/supabase-js';
 
 export async function signInAction(formData: FormData) {
@@ -141,13 +142,8 @@ export async function getCurrentUser(): Promise<{
       return { user: null, profile: null };
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    return { user, profile: (profile as UserProfile) || null };
+    const profile = await getCurrentUserProfile();
+    return { user, profile };
   } catch {
     return { user: null, profile: null };
   }

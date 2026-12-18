@@ -174,12 +174,15 @@ export default function ApiTab({
       });
       setPaySuccess(Boolean(res.success));
       setPayMsg(res.message);
+    } catch (err: any) {
+      setPaySuccess(false);
+      setPayMsg(err?.message || 'Failed to save payment settings.');
     } finally {
       setLoadingPay(false);
       setTimeout(() => {
         setPayMsg(null);
         setPaySuccess(null);
-      }, 5000);
+      }, 6000);
     }
   };
 
