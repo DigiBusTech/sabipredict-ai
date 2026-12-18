@@ -49,12 +49,12 @@ export default async function AccountPage() {
         <nav aria-label="Dashboard navigation" className="grid grid-cols-2 gap-1 rounded-xl border border-[#25314D] bg-[#111C38] p-2 lg:grid-cols-1">
           {[
             { href: '/account', label: 'Overview', icon: LayoutDashboard },
+            { href: '/account/billing', label: 'Billing & Plans', icon: CreditCard },
             { href: '/remix', label: 'Ticket Remix', icon: Scissors },
             { href: '/predictions', label: 'Predictions', icon: TrendingUp },
             { href: '/vip', label: 'VIP Lounge', icon: Crown },
             { href: '/testimonials', label: 'Reviews', icon: MessageSquareQuote },
             ...(isVipActive ? [{ href: '/vip/affiliate', label: 'Affiliate', icon: Users }] : []),
-            { href: '/pricing', label: 'Membership plans', icon: CreditCard },
           ].map((item) => {
             const Icon = item.icon;
             return <Link key={item.href} href={item.href} aria-current={item.href === '/account' ? 'page' : undefined} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 text-[11px] font-bold transition ${item.href === '/account' ? 'bg-[#48CAE4]/12 text-[#48CAE4]' : 'text-slate-300 hover:bg-[#1C2541] hover:text-white'}`}><Icon className="h-4 w-4 shrink-0" />{item.label}</Link>;

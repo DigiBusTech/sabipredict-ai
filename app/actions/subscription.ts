@@ -18,16 +18,19 @@ export async function createCheckoutSessionAction(planId: string, providerOverri
   }
 
   const planClient = createAdminClient();
-  const { data: plan } = await planClient.from('subscription_plans')
-    .select('id, tier, price, is_active')
+  const { data: plan } = await planClient
+    .from('subscription_plans')
+    .select('id, name, tier, price, currency, interval, is_active')
     .eq('id', planId)
     .maybeSingle();
+
   if (!plan || !plan.is_active || plan.tier === 'free' || Number(plan.price) <= 0) {
     return { error: 'This membership plan is not available for checkout.' };
   }
 
   const paymentSettings = await getSystemSettings<PaymentGatewaySettings>('payment_gateways');
   const provider = providerOverride || paymentSettings?.active_provider || 'manual';
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
   if (provider === 'manual') {
     const manualMethods = await getManualPaymentMethods(true);
@@ -38,24 +41,132 @@ export async function createCheckoutSessionAction(planId: string, providerOverri
     };
   }
 
-  // Scaffolding for Paystack / Stripe
+  if (provider === 'bachs') {
+    const apiKey = paymentSettings?.bachs_api_key?.trim();
+    const baseUrl = (paymentSettings?.bachs_base_url?.trim() || 'https://api.bachs.io').replace(/\/$/, '');
+    if (!apiKey) {
+      return { error: 'Bachs API key is not configured yet in Admin → API Management.' };
+    }
+
+    try {
+      const payload = {
+        amount: Number(plan.price),
+        currency: plan.currency || 'USD',
+        billing: 'subscription',
+        billing_interval: plan.interval,
+        product_name: plan.name,
+        customer_email: user.email,
+        success_url: `${siteUrl}/account/billing?checkout=success&plan=${encodeURIComponent(plan.id)}`,
+        cancel_url: `${siteUrl}/account/billing?checkout=canceled`,
+        metadata: {
+          user_id: user.id,
+          email: user.email,
+          plan_id: plan.id,
+          interval: plan.interval,
+        },
+      };
+
+      const res = await fetch(`${baseUrl}/v1/checkout/sessions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const checkoutUrl = data?.url || data?.checkout_url || data?.data?.url || data?.data?.checkout_url;
+      if (!res.ok || !checkoutUrl) {
+        return {
+          error: data?.message || data?.error || `Bachs checkout failed (${res.status}). Check your Bachs API key & URL.`,
+        };
+      }
+
+      return {
+        provider: 'bachs',
+        checkoutUrl,
+        sessionId: data?.id || data?.data?.id,
+        message: 'Redirecting to Bachs live checkout...',
+      };
+    } catch (err) {
+      return {
+        error: err instanceof Error ? err.message : 'Unable to reach Bachs API.',
+      };
+    }
+  }
+
   if (provider === 'paystack') {
-    return {
-      provider: 'paystack',
-      publicKey: paymentSettings?.paystack_public_key || 'pk_test_demo',
-      email: user.email,
-      planId,
-      message: 'Paystack checkout initialized.',
-    };
+    const secretKey = paymentSettings?.paystack_secret_key?.trim();
+    if (!secretKey) {
+      return { error: 'Paystack Secret Key is not configured in Admin → API Management.' };
+    }
+
+    try {
+      const res = await fetch('https://api.paystack.co/transaction/initialize', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${secretKey}`,
+        },
+        body: JSON.stringify({
+          email: user.email,
+          amount: Math.round(Number(plan.price) * 100),
+          callback_url: `${siteUrl}/account/billing?checkout=success&plan=${encodeURIComponent(plan.id)}`,
+          metadata: {
+            user_id: user.id,
+            plan_id: plan.id,
+            interval: plan.interval,
+          },
+        }),
+        cache: 'no-store',
+      });
+
+      const data = await res.json().catch(() => ({}));
+      const checkoutUrl = data?.data?.authorization_url;
+      if (!res.ok || !checkoutUrl) {
+        return { error: data?.message || 'Paystack initialization failed.' };
+      }
+
+      return {
+        provider: 'paystack',
+        checkoutUrl,
+        message: 'Redirecting to Paystack checkout...',
+      };
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Unable to reach Paystack.' };
+    }
   }
 
   return {
     provider: 'stripe',
-    publicKey: paymentSettings?.stripe_public_key || 'pk_test_demo',
+    publicKey: paymentSettings?.stripe_public_key || '',
     email: user.email,
     planId,
     message: 'Stripe checkout initialized.',
   };
+}
+
+export async function cancelSubscriptionAction() {
+  const { user } = await getCurrentUser();
+  if (!user) {
+    return { success: false, error: 'Authentication required.' };
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('profiles')
+    .update({
+      subscription_status: 'canceled',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', user.id);
+
+  revalidatePath('/account');
+  revalidatePath('/account/billing');
+  revalidatePath('/pricing');
+  return { success: !error, error: error?.message };
 }
 
 export async function upgradeUserVipAction(userId: string) {

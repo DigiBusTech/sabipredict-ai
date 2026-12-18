@@ -144,7 +144,11 @@ export interface PendingSubscription {
 }
 
 export interface PaymentGatewaySettings {
-  active_provider: 'paystack' | 'stripe' | 'manual';
+  active_provider: 'bachs' | 'paystack' | 'stripe' | 'manual';
+  bachs_api_key?: string;
+  bachs_public_key?: string;
+  bachs_webhook_secret?: string;
+  bachs_base_url?: string;
   stripe_public_key: string;
   stripe_secret_key: string;
   paystack_public_key: string;

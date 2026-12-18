@@ -18,7 +18,7 @@ export default function PlansTab({ plans }: { plans: SubscriptionPlan[] }) {
       id: (fd.get('id') as string) || `plan_${Date.now()}`,
       name: fd.get('name') as string,
       price: parseFloat((fd.get('price') as string) || '0'),
-      currency: 'USD',
+      currency: (fd.get('currency') as string) || 'USD',
       interval: (fd.get('interval') as BillingInterval) || 'monthly',
       tier: (fd.get('tier') as VipPlanTier) || 'standard',
       features: (fd.get('features') as string).split('\n').map((s) => s.trim()).filter(Boolean),
@@ -70,10 +70,16 @@ export default function PlansTab({ plans }: { plans: SubscriptionPlan[] }) {
             <span>Edit Plan</span>
             <button type="button" onClick={() => setEditingPlan(null)}><X className="h-4 w-4" /></button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input name="id" defaultValue={editingPlan.id} placeholder="Plan ID" required className="rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white" />
             <input name="name" defaultValue={editingPlan.name} placeholder="Plan Name" required className="rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white" />
             <input name="price" type="number" step="0.01" defaultValue={editingPlan.price} placeholder="Price" required className="rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white" />
+            <select name="currency" defaultValue={editingPlan.currency || 'USD'} className="rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white">
+              <option value="USD">USD ($)</option>
+              <option value="NGN">NGN (₦)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
           </div>
           <select name="tier" defaultValue={editingPlan.tier || 'standard'} className="rounded-xl bg-[#0B132B] border border-[#223156] px-3 py-2 text-white">
             <option value="free">Free</option>

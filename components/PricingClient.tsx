@@ -20,7 +20,7 @@ export default function PricingClient({
 }: {
   plans: SubscriptionPlan[];
   userProfile?: UserProfile | null;
-  activeGateway?: 'paystack' | 'stripe' | 'manual';
+  activeGateway?: 'bachs' | 'paystack' | 'stripe' | 'manual';
   initialManualMethods?: ManualPaymentMethod[];
 }) {
   const router = useRouter();
@@ -73,12 +73,20 @@ export default function PricingClient({
       return;
     }
 
-    // Automated provider initialization
+    // Automated provider initialization (Bachs / Paystack / Stripe)
     setLoadingPlanId(plan.id);
     try {
       const res = await createCheckoutSessionAction(plan.id);
       if (res?.error && res.redirect) {
         window.location.href = res.redirect;
+        return;
+      }
+      if (res?.error) {
+        setGatewayNotice({ open: true, provider: activeGateway, msg: res.error });
+        return;
+      }
+      if ('checkoutUrl' in res && res.checkoutUrl) {
+        window.location.href = res.checkoutUrl;
         return;
       }
       setGatewayNotice({ open: true, provider: res.provider || activeGateway, msg: res.instructions || res.message });

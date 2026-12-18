@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { createAdminClient } from '@/utils/supabase/admin';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -50,12 +51,22 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Query user profile role
-    const { data: profile } = await supabase
+    // Query user profile role using admin client (bypasses RLS)
+    const adminClient = createAdminClient();
+    let { data: profile } = await adminClient
       .from('profiles')
       .select('role')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
+
+    if (!profile && user.email) {
+      const byEmail = await adminClient
+        .from('profiles')
+        .select('role')
+        .eq('email', user.email)
+        .maybeSingle();
+      profile = byEmail.data;
+    }
 
     if (!profile || profile.role !== 'admin') {
       const url = request.nextUrl.clone();
