@@ -82,7 +82,7 @@ export default function SportsTelemetryPreloader({
     <div
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B132B] p-6 text-center select-none overflow-hidden ${className}`}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(#1C2541_1px,transparent_1px)] [background-size:28px_28px] opacity-35 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#1C2541_1px,transparent_1px)] bg-size-[28px_28px] opacity-35 pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center max-w-sm w-full space-y-6">
         <div className="relative flex h-20 w-20 items-center justify-center">

@@ -10,50 +10,50 @@ export default function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-[#1D293D] bg-[#070B12] text-slate-400">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="border-t border-slate-200 bg-white text-slate-600">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2 space-y-3">
             <SabiRemixLogo size="sm" />
-            <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+            <p className="text-xs text-slate-600 max-w-md leading-relaxed">
               {t(
                 'footer.aboutText',
-                'Your smart bet-slip remix and ticket management studio. Split long accumulators, trim risky legs, filter by odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.'
+                'Enterprise bet-slip remix and quantitative football analytics studio. Split long accumulators, filter risky odds, and translate slips across SportyBet, 1xBet, Bet9ja, BetKing, and MSport.'
               )}
             </p>
-            <div className="flex items-center gap-2 text-[11px] text-[#48CAE4] font-mono">
+            <div className="flex items-center gap-2 text-[11px] text-emerald-700 font-mono font-semibold">
               <Cpu className="h-3.5 w-3.5" />
-              <span>{t('footer.apiBadgeText', 'Live Match Data Integration Active')}</span>
+              <span>{t('footer.apiBadgeText', 'Live Match Data & Multi-Bookmaker Engine Active')}</span>
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-white tracking-wider uppercase mb-3">
+            <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase mb-3">
               {t('footer.platform', 'Platform')}
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/remix" className="hover:text-emerald-400 transition-colors">
+                <Link href="/remix" className="hover:text-emerald-600 transition-colors">
                   Ticket Remix Studio
                 </Link>
               </li>
               <li>
-                <Link href="/predictions" className="hover:text-[#48CAE4] transition-colors">
+                <Link href="/predictions" className="hover:text-emerald-600 transition-colors">
                   {t('footer.dailyPredictions', 'Daily Predictions')}
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-[#48CAE4] transition-colors">
+                <Link href="/pricing" className="hover:text-emerald-600 transition-colors">
                   {t('footer.vipMemberships', 'VIP Memberships')}
                 </Link>
               </li>
               <li>
-                <Link href="/vip" className="hover:text-[#48CAE4] transition-colors">
+                <Link href="/vip" className="hover:text-emerald-600 transition-colors">
                   {t('footer.vipLounge', 'VIP Lounge')}
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="hover:text-[#48CAE4] transition-colors">
+                <Link href="/blog" className="hover:text-emerald-600 transition-colors">
                   {t('footer.quantBlog', 'Quant Betting Blog')}
                 </Link>
               </li>
@@ -61,7 +61,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-white tracking-wider uppercase mb-3">
+            <h3 className="text-xs font-bold text-slate-900 tracking-wider uppercase mb-3">
               {t('footer.disclaimerTitle', 'Disclaimer')}
             </h3>
             <div className="flex items-start gap-2 text-[11px] text-slate-500 leading-relaxed">
@@ -76,21 +76,21 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[#1C2541] flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
+        <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
           <p>
-            © {new Date().getFullYear()} SabiRemix. {t('footer.allRightsReserved', 'All rights reserved.')}
+            © {new Date().getFullYear()} SabiRemix PRO. {t('footer.allRightsReserved', 'All rights reserved.')}
           </p>
           <div className="flex items-center gap-4 text-[11px] text-slate-500">
-            <Link href="/disclaimer" className="hover:text-amber-400 transition-colors">
+            <Link href="/disclaimer" className="hover:text-amber-600 transition-colors">
               Disclaimer
             </Link>
-            <Link href="/terms" className="hover:text-slate-400 transition-colors">
+            <Link href="/terms" className="hover:text-slate-900 transition-colors">
               Terms
             </Link>
-            <Link href="/privacy" className="hover:text-slate-400 transition-colors">
+            <Link href="/privacy" className="hover:text-slate-900 transition-colors">
               Privacy
             </Link>
-            <Link href="/affiliate-policy" className="hover:text-slate-400 transition-colors">
+            <Link href="/affiliate-policy" className="hover:text-slate-900 transition-colors">
               Affiliate Policy
             </Link>
           </div>
@@ -99,5 +99,3 @@ export default function Footer() {
     </footer>
   );
 }
-
-

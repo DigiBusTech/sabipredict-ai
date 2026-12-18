@@ -1,51 +1,50 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070B12;
-  --foreground: #F8FAFC;
-  --surface: #0E1522;
-  --border: #1D293D;
-  --accent: #10B981;
-  --accent-gold: #F59E0B;
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --accent: #059669;
+  --accent-gold: #D97706;
 }
 
 body {
-  background: #070B12;
-  color: #F8FAFC;
-  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #F8FAFC;
+  color: #0F172A;
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
 }
 
-/* Custom Sports Analytics Scrollbar */
+/* Enterprise Light Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B132B;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1C2541;
-  border-radius: 3px;
+  background: #CBD5E1;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3A506B;
+  background: #94A3B8;
 }
 
-/* Prevent rogue white backgrounds on autofilled dark inputs */
+/* Autofill styling for light inputs */
 input:-webkit-autofill,
-input:-webkit-autofill:hover, 
-input:-webkit-autofill:focus, 
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
-  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #F8FAFC inset !important;
+  -webkit-text-fill-color: #0F172A !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* Custom Scrollbar with smooth mobile touch scrolling */
 .custom-scrollbar {
   -webkit-overflow-scrolling: touch;
 }
@@ -54,18 +53,17 @@ input:-webkit-autofill:active {
   height: 5px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: #F1F5F9;
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #CBD5E1;
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
+  background: #059669;
 }
 
-/* Sports Telemetry HUD Animations */
 @keyframes radar-sweep {
   0% {
     transform: rotate(0deg);
@@ -75,23 +73,12 @@ input:-webkit-autofill:active {
   }
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.92);
-  }
-  50% {
+@keyframes blink-cursor {
+  0%, 49% {
     opacity: 1;
-    transform: scale(1.15);
   }
-}
-
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100%);
+  50%, 100% {
+    opacity: 0;
   }
 }
 
@@ -100,23 +87,8 @@ input:-webkit-autofill:active {
   transform-origin: center center;
 }
 
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-.animate-scanline {
-  animation: scanline 4s linear infinite;
-}
-
-.ticket-stack-card {
-  transform: rotate(var(--ticket-rotation));
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
-.ticket-stack-card:hover,
-.ticket-stack-card:focus-visible {
-  transform: translateY(-12px) rotate(0deg);
-  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+.animate-blink-cursor {
+  animation: blink-cursor 0.9s steps(1, end) infinite;
 }
 
 .scroll-reveal {
@@ -127,7 +99,7 @@ input:-webkit-autofill:active {
 
 .scroll-reveal.reveal-pending {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(14px);
 }
 
 .scroll-reveal.reveal-visible {
@@ -137,8 +109,7 @@ input:-webkit-autofill:active {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-radar-sweep,
-  .animate-pulse-glow,
-  .animate-scanline {
+  .animate-blink-cursor {
     animation: none !important;
   }
 
@@ -151,7 +122,7 @@ input:-webkit-autofill:active {
   }
 }
 
-/* Hide Google Translate default top bar while preserving full-page DOM translation */
+/* Hide Google Translate default top bar */
 .goog-te-banner-frame.skiptranslate,
 .VIpgJd-ZVi9od-ORHb-OEVmcd {
   display: none !important;
@@ -160,24 +131,3 @@ input:-webkit-autofill:active {
 body {
   top: 0 !important;
 }
-
-.scroll-reveal.reveal-pending {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.scroll-reveal.reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticket-stack-card,
-  .scroll-reveal {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-

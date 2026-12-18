@@ -38,7 +38,6 @@ export default function Header({
   const isAdmin = userProfile?.role === 'admin';
   const isVip = userProfile?.role === 'vip_user' || isAdmin;
 
-  // Keep primary top nav focused (5–6 items max) so items never wrap onto 2 lines
   const primaryLinks = [
     { href: '/remix', label: t('nav.remix', 'Remix Studio'), icon: Scissors },
     { href: '/predictions', label: t('nav.predictions', 'Predictions'), icon: TrendingUp },
@@ -51,9 +50,8 @@ export default function Header({
   const siteTitle = branding?.site_name || 'SabiRemix';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1D293D] bg-[#070B12]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
-        {/* Brand */}
         <Link href="/" className="shrink-0 flex items-center group active:scale-[0.98] transition-transform duration-150">
           {branding?.logo_url ? (
             <Image
@@ -69,7 +67,6 @@ export default function Header({
           )}
         </Link>
 
-        {/* Center Single-Line Navigation */}
         <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
           {primaryLinks.map((link) => {
             const Icon = link.icon;
@@ -81,10 +78,10 @@ export default function Header({
                 href={link.href}
                 className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.96] ${
                   active
-                    ? 'bg-[#0E1522] text-emerald-400 border border-[#1D293D]'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : isAdminLink
-                    ? 'text-rose-400 hover:bg-rose-500/10 hover:text-rose-300'
-                    : 'text-slate-300 hover:bg-[#0E1522] hover:text-white'
+                    ? 'text-rose-600 hover:bg-rose-50'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <Icon
@@ -97,32 +94,31 @@ export default function Header({
           })}
         </nav>
 
-        {/* Right Utility & Account Cluster */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <LanguageSwitcher />
           <InstallAppButton variant="nav" />
 
           {userProfile ? (
-            <div className="flex items-center gap-2 pl-1 border-l border-[#1D293D]">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <Link
                 href="/account"
-                className="group inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-[#1D293D] bg-[#0E1522] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white transition-all duration-150 active:scale-[0.96]"
+                className="group inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-emerald-300 hover:bg-white transition-all duration-150 active:scale-[0.96]"
                 title="Open Member Dashboard"
               >
                 <UserCheck
                   strokeWidth={1.75}
-                  className="h-3.5 w-3.5 text-emerald-400 shrink-0 transition-transform duration-150 group-hover:scale-110"
+                  className="h-3.5 w-3.5 text-emerald-600 shrink-0 transition-transform duration-150 group-hover:scale-110"
                 />
                 <span className="max-w-28 truncate" suppressHydrationWarning>
                   {userProfile.full_name || userProfile.email}
                 </span>
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                  className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
                     isAdmin
-                      ? 'bg-rose-500/20 text-rose-300'
+                      ? 'bg-rose-100 text-rose-700'
                       : isVip
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-slate-800 text-slate-300'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-slate-200 text-slate-700'
                   }`}
                 >
                   {isAdmin ? 'ADMIN' : isVip ? 'VIP' : 'FREE'}
@@ -133,7 +129,7 @@ export default function Header({
                 <button
                   type="submit"
                   title={t('nav.signOut', 'Sign Out')}
-                  className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#1D293D] bg-[#0E1522] px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 transition-all duration-150 active:scale-[0.96] cursor-pointer"
+                  className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 transition-all duration-150 active:scale-[0.96] cursor-pointer"
                 >
                   <LogOut
                     strokeWidth={1.75}
@@ -144,16 +140,16 @@ export default function Header({
               </form>
             </div>
           ) : (
-            <div className="flex items-center gap-2 pl-1 border-l border-[#1D293D]">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <Link
                 href="/login"
-                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-[#0E1522] hover:text-white transition-all duration-150 active:scale-[0.96]"
+                className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all duration-150 active:scale-[0.96]"
               >
                 {t('nav.signIn', 'Sign In')}
               </Link>
               <Link
                 href="/signup"
-                className="whitespace-nowrap rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-[#070B12] hover:bg-emerald-400 transition-all duration-150 active:scale-[0.96]"
+                className="whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-emerald-700 transition-all duration-150 active:scale-[0.96]"
               >
                 {t('nav.getStarted', 'Get Started')}
               </Link>
@@ -161,20 +157,18 @@ export default function Header({
           )}
         </div>
 
-        {/* Mobile Drawer Toggle */}
         <button
           type="button"
           onClick={() => setOpen(!open)}
           aria-label="Toggle Menu"
-          className="inline-flex items-center justify-center rounded-lg border border-[#1D293D] bg-[#0E1522] p-2 text-slate-300 hover:text-white lg:hidden active:scale-[0.96] transition cursor-pointer"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 lg:hidden active:scale-[0.96] transition cursor-pointer"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile / Tablet Drawer */}
       {open && (
-        <div className="border-t border-[#1D293D] bg-[#070B12] px-4 py-4 lg:hidden space-y-2">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden space-y-2">
           <div className="grid grid-cols-2 gap-1.5">
             {primaryLinks.map((link) => {
               const Icon = link.icon;
@@ -186,8 +180,8 @@ export default function Header({
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                     active
-                      ? 'bg-[#0E1522] text-emerald-400 border border-[#1D293D]'
-                      : 'text-slate-300 hover:bg-[#0E1522] hover:text-white'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <Icon strokeWidth={1.75} className="h-4 w-4 shrink-0" />
@@ -199,7 +193,7 @@ export default function Header({
               <Link
                 href="/account"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-[#0E1522] hover:text-white"
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
               >
                 <User strokeWidth={1.75} className="h-4 w-4 shrink-0" />
                 <span>{t('nav.dashboard', 'Dashboard')}</span>
@@ -207,9 +201,9 @@ export default function Header({
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#1D293D] flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-slate-200 flex flex-col gap-2.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-xs text-slate-400 font-medium">Language</span>
+              <span className="text-xs text-slate-500 font-medium">Language</span>
               <LanguageSwitcher />
             </div>
 
@@ -219,7 +213,7 @@ export default function Header({
               <form action={signOutAction} className="w-full">
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
                 >
                   <LogOut strokeWidth={1.75} className="h-3.5 w-3.5" />
                   <span>{t('nav.signOut', 'Sign Out')}</span>
@@ -230,14 +224,14 @@ export default function Header({
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="flex-1 rounded-lg border border-[#1D293D] bg-[#0E1522] py-2 text-center text-xs font-bold text-white"
+                  className="flex-1 rounded-lg border border-slate-200 bg-slate-50 py-2 text-center text-xs font-bold text-slate-800"
                 >
                   {t('nav.signIn', 'Sign In')}
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setOpen(false)}
-                  className="flex-1 rounded-lg bg-emerald-500 py-2 text-center text-xs font-black text-[#070B12]"
+                  className="flex-1 rounded-lg bg-emerald-600 py-2 text-center text-xs font-bold text-white"
                 >
                   {t('nav.getStarted', 'Get Started')}
                 </Link>

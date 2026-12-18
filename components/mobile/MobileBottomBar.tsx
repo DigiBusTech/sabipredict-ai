@@ -28,7 +28,7 @@ export default function MobileBottomBar({
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-[#1C2541] bg-[#0B132B]/95 backdrop-blur-lg px-2 py-1.5 safe-area-pb"
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-lg px-2 py-1.5 safe-area-pb"
     >
       <div className="flex items-center justify-around">
         {tabs.map((tab) => {

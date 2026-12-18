@@ -269,35 +269,35 @@ export default function RemixWorkbench({
     <div id="workbench" className="space-y-8">
       {/* Plan & Daily Quota Banner */}
       {usage && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#1C2541] bg-[#111C38]/80 px-4 py-3 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-2xs">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B132B] border border-[#3A506B] px-2.5 py-1 font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-bold text-emerald-700">
               {usage.limits.label}
             </span>
-            <span className="text-slate-300">
+            <span className="text-slate-600">
               Daily Remixes:{' '}
-              <strong className="text-white font-mono">
+              <strong className="text-slate-900 font-mono">
                 {usage.limits.dailyRemixes === null
                   ? 'Unlimited'
                   : `${usage.remixesUsed} / ${usage.limits.dailyRemixes}`}
               </strong>
             </span>
-            <span className="text-slate-400">
+            <span className="text-slate-500">
               Max Legs:{' '}
-              <strong className="text-slate-200 font-mono">
+              <strong className="text-slate-800 font-mono">
                 {usage.limits.maxLegs === null ? 'Unlimited' : usage.limits.maxLegs}
               </strong>
             </span>
-            <span className="text-slate-400">
+            <span className="text-slate-500">
               OCR:{' '}
-              <strong className="text-slate-200 font-mono">
+              <strong className="text-slate-800 font-mono">
                 {usage.limits.dailyOcr === null
                   ? 'Unlimited'
                   : `${usage.ocrUsed}/${usage.limits.dailyOcr}`}
               </strong>
             </span>
-            <span className="text-slate-400">
-              Max Splits: <strong className="text-slate-200 font-mono">{usage.limits.maxSplits}</strong>
+            <span className="text-slate-500">
+              Max Splits: <strong className="text-slate-800 font-mono">{usage.limits.maxSplits}</strong>
             </span>
           </div>
           {(usage.tier !== 'vip' && usage.tier !== 'admin' || remixUnavailable) && (
@@ -305,14 +305,14 @@ export default function RemixWorkbench({
               {usage.tier === 'visitor' && (
                 <Link
                   href="/signup"
-                  className="rounded-lg border border-[#3A506B] bg-[#0B132B] px-3 py-1.5 font-bold text-slate-200 hover:border-emerald-400 transition"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:border-emerald-400 hover:text-slate-900 transition"
                 >
                   Free Sign Up (10/day)
                 </Link>
               )}
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-1 rounded-lg bg-linear-to-r from-amber-400 to-amber-500 px-3 py-1.5 font-black text-[#0B132B] hover:opacity-95 transition"
+                className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-white hover:bg-amber-600 transition"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Go VIP Unlimited

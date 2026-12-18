@@ -107,24 +107,24 @@ export default function LiveSupportWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open SabiRemixPro Live Support"
-          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-[#0E1522] px-4 py-2.5 text-xs font-bold text-white shadow-xl hover:border-emerald-400 transition-all duration-150 active:scale-[0.96] cursor-pointer"
+          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-lg hover:border-emerald-400 transition-all duration-150 active:scale-[0.96] cursor-pointer"
         >
           <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
-          <MessageSquare strokeWidth={1.75} className="h-4 w-4 text-emerald-400" />
+          <MessageSquare strokeWidth={1.75} className="h-4 w-4 text-emerald-600" />
           <span className="hidden sm:inline">Live Support</span>
         </button>
       )}
 
       {/* Support Chat Drawer */}
       {open && (
-        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:w-96 md:bottom-6 md:right-6 z-50 flex flex-col overflow-hidden rounded-2xl border border-[#1D293D] bg-[#0E1522] shadow-2xl max-h-[75vh]">
+        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:w-96 md:bottom-6 md:right-6 z-50 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl max-h-[75vh]">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-[#1D293D] bg-[#070B12] px-4 py-3">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
                 {status === 'agent_active' ? (
                   <UserCheck strokeWidth={1.75} className="h-4 w-4" />
                 ) : (
@@ -132,8 +132,8 @@ export default function LiveSupportWidget() {
                 )}
               </div>
               <div>
-                <h3 className="text-xs font-black text-white">SabiRemixPro Support</h3>
-                <p className="text-[10px] text-emerald-400 font-semibold">
+                <h3 className="text-xs font-extrabold text-slate-900">SabiRemixPro Support</h3>
+                <p className="text-[10px] text-emerald-700 font-semibold">
                   {status === 'agent_active'
                     ? 'Live Agent Connected'
                     : 'Grounded Groq AI • Live Handoff'}
@@ -144,7 +144,7 @@ export default function LiveSupportWidget() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close support chat"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-[#1D293D] hover:text-white transition cursor-pointer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -153,16 +153,16 @@ export default function LiveSupportWidget() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 space-y-3 text-xs custom-scrollbar min-h-60"
+            className="flex-1 overflow-y-auto p-4 space-y-3 text-xs custom-scrollbar min-h-60 bg-white"
           >
             {messages.length === 0 ? (
               <div className="space-y-3">
-                <div className="rounded-xl border border-[#1D293D] bg-[#070B12] p-3 text-slate-300 leading-relaxed">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-700 leading-relaxed">
                   Hi! Ask anything about splitting slips, SportyBet/Bet9ja/1xBet/BetKing/MSport
                   exports, VIP Pro plans, or Bachs billing.
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Quick Questions
                   </p>
                   {QUICK_PROMPTS.map((q) => (
@@ -170,7 +170,7 @@ export default function LiveSupportWidget() {
                       key={q}
                       type="button"
                       onClick={() => sendMessage(q)}
-                      className="block w-full text-left rounded-lg border border-[#1D293D] bg-[#070B12]/70 px-3 py-2 text-[11px] font-medium text-slate-200 hover:border-emerald-500/40 hover:text-white transition cursor-pointer"
+                      className="block w-full text-left rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-medium text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 transition cursor-pointer"
                     >
                       {q}
                     </button>
@@ -193,10 +193,10 @@ export default function LiveSupportWidget() {
                     <div
                       className={`max-w-[85%] rounded-xl px-3.5 py-2 leading-relaxed whitespace-pre-wrap ${
                         isUser
-                          ? 'bg-emerald-500 text-[#070B12] font-semibold'
+                          ? 'bg-emerald-600 text-white font-semibold'
                           : m.sender === 'agent'
-                          ? 'border border-amber-500/40 bg-amber-500/10 text-amber-100'
-                          : 'border border-[#1D293D] bg-[#070B12] text-slate-200'
+                          ? 'border border-amber-200 bg-amber-50 text-amber-950'
+                          : 'border border-slate-200 bg-slate-50 text-slate-800'
                       }`}
                     >
                       {m.content}
@@ -206,8 +206,8 @@ export default function LiveSupportWidget() {
               })
             )}
             {sending && (
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
                 <span>Thinking...</span>
               </div>
             )}
@@ -219,20 +219,20 @@ export default function LiveSupportWidget() {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex items-center gap-2 border-t border-[#1D293D] bg-[#070B12] p-3"
+            className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 p-3"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask SabiRemixPro Support..."
-              className="flex-1 rounded-lg border border-[#1D293D] bg-[#0E1522] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-[#070B12] hover:bg-emerald-400 disabled:opacity-40 transition active:scale-[0.96] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition active:scale-[0.96] cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
             </button>

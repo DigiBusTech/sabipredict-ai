@@ -99,7 +99,7 @@ export default function SupportChatTab() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-96">
         {/* Conversations List */}
-        <div className="lg:col-span-4 rounded-xl border border-[#1D293D] bg-[#0E1522] p-3 space-y-2 max-h-[600px] overflow-y-auto custom-scrollbar">
+        <div className="lg:col-span-4 rounded-xl border border-[#1D293D] bg-[#0E1522] p-3 space-y-2 max-h-150 overflow-y-auto custom-scrollbar">
           {conversations.length === 0 ? (
             <div className="p-6 text-center text-xs text-slate-500">
               No support chats yet. Visitor chats from the bottom-right widget appear here.
@@ -152,7 +152,7 @@ export default function SupportChatTab() {
         </div>
 
         {/* Selected Transcript & Agent Reply */}
-        <div className="lg:col-span-8 rounded-xl border border-[#1D293D] bg-[#0E1522] flex flex-col max-h-[600px]">
+        <div className="lg:col-span-8 rounded-xl border border-[#1D293D] bg-[#0E1522] flex flex-col max-h-150">
           {selectedConv ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D293D] p-4">

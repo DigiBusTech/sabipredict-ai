@@ -62,14 +62,14 @@ export default async function PricingPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1 text-xs font-bold text-amber-300">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-bold text-amber-700">
           <Crown className="h-3.5 w-3.5" />
           <span>ONE PLAN • TICKET REMIX + VIP PREDICTIONS</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
           Simple Plans for Every Bettor
         </h1>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           Start free as a visitor (3 remixes/day), unlock higher caps with a free account, or go VIP Pro
           for unlimited ticket remixing, unlimited screenshot OCR, and full VIP Lounge predictions.
         </p>

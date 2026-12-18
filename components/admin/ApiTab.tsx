@@ -412,7 +412,7 @@ export default function ApiTab({
                 onClick={handleOpenAddMethod}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-linear-to-r from-amber-500 to-yellow-500 px-3 py-1.5 text-xs font-extrabold text-[#0B132B] shadow-md hover:brightness-110"
               >
-                <Plus className="h-3.5 w-3.5 stroke-[3]" />
+                <Plus className="h-3.5 w-3.5 stroke-3" />
                 <span>Add Payment Method</span>
               </button>
             </div>

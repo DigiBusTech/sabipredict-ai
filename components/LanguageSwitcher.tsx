@@ -51,21 +51,21 @@ export default function LanguageSwitcher({
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Select Language"
-        className="flex items-center gap-1.5 rounded-lg border border-[#3A506B]/60 bg-[#1C2541]/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-[#48CAE4] hover:bg-[#1C2541] hover:text-white transition-all shadow-sm focus:outline-none"
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-2xs focus:outline-none cursor-pointer"
       >
         <span className="text-sm leading-none" role="img" aria-label={currentLang.label}>
           {currentLang.flag}
         </span>
-        <span className="font-bold tracking-wider text-[11px] uppercase text-white">
+        <span className="font-bold tracking-wider text-[11px] uppercase text-slate-800">
           {currentLang.code}
         </span>
         <ChevronDown
-          className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#48CAE4]' : ''}`}
+          className={`h-3 w-3 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-emerald-600' : ''}`}
         />
       </button>
 
       {isOpen && (
-        <div className={`absolute ${dropdownPos} right-0 z-50 w-36 rounded-xl border border-[#223156] bg-[#0B132B]/98 p-1 shadow-2xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-150`}>
+        <div className={`absolute ${dropdownPos} right-0 z-50 w-36 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-in fade-in zoom-in-95 duration-150`}>
           <div className="space-y-0.5">
             {supportedLanguages.map((lang) => {
               const isSelected = lang.code === locale;
@@ -74,10 +74,10 @@ export default function LanguageSwitcher({
                   key={lang.code}
                   type="button"
                   onClick={() => handleSelect(lang.code)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#1C2541] text-[#48CAE4] font-bold'
-                      : 'text-slate-300 hover:bg-[#1C2541]/60 hover:text-white'
+                      ? 'bg-emerald-50 text-emerald-700 font-bold'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <span className="flex items-center gap-2">
