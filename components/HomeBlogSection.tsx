@@ -58,16 +58,16 @@ export default function HomeBlogSection({ posts }: HomeBlogSectionProps) {
 
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#1C2541] pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#48CAE4] mb-1">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
             <BookOpen className="h-4 w-4" />
             <span>{t('insights.topBadge', 'Expert Betting Insights')}</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
             {t('insights.header', 'Football Betting Strategy & Research')}
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             {t(
               'insights.subtext',
               'Easy-to-understand match breakdowns, team analysis, and winning strategies.'
@@ -77,7 +77,7 @@ export default function HomeBlogSection({ posts }: HomeBlogSectionProps) {
 
         <Link
           href="/blog"
-          className="flex items-center gap-1 text-xs font-bold text-[#48CAE4] hover:text-[#90E0EF] transition-colors"
+          className="flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 transition-colors"
         >
           <span>{t('insights.viewAll', 'View All Articles')}</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export default function HomeBlogSection({ posts }: HomeBlogSectionProps) {
           <Link
             key={post.id}
             href={`/blog/${post.slug}`}
-            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1C2541] bg-[#111C38] hover:border-[#48CAE4]/60 transition-all shadow-md hover:shadow-xl hover:-translate-y-1"
+            className="glass-surface group flex flex-col justify-between overflow-hidden rounded-2xl hover:border-emerald-300 transition-all hover:-translate-y-0.5"
           >
             {post.cover_image && (
               <div className="relative h-44 w-full overflow-hidden bg-[#0B132B]">
@@ -123,16 +123,16 @@ export default function HomeBlogSection({ posts }: HomeBlogSectionProps) {
                   )}
                 </div>
 
-                <h3 className="text-base font-bold text-white group-hover:text-[#48CAE4] transition-colors line-clamp-2">
+                <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2">
                   {post.title}
                 </h3>
 
-                <p className="text-xs text-slate-400 line-clamp-3 leading-relaxed">
+                <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
                   {post.excerpt || (post.content ? post.content.slice(0, 120) + '...' : '')}
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[#1C2541] flex items-center justify-between text-xs font-semibold text-[#48CAE4]">
+              <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-emerald-700">
                 <span>{t('insights.readArticle', 'Read Article')}</span>
                 <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
               </div>

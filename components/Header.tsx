@@ -36,7 +36,6 @@ export default function Header({
   const { t } = useTranslation();
 
   const isAdmin = userProfile?.role === 'admin';
-  const isVip = userProfile?.role === 'vip_user' || isAdmin;
 
   const primaryLinks = [
     { href: '/remix', label: t('nav.remix', 'Remix Studio'), icon: Scissors },
@@ -44,7 +43,6 @@ export default function Header({
     { href: '/vip', label: t('nav.vipLounge', 'VIP Lounge'), icon: Crown },
     { href: '/pricing', label: t('nav.pricing', 'Pricing'), icon: CreditCard },
     { href: '/blog', label: t('nav.blog', 'Blog'), icon: BookOpen },
-    ...(isAdmin ? [{ href: '/admin', label: t('nav.adminPanel', 'Admin'), icon: ShieldCheck, admin: true }] : []),
   ];
 
   const siteTitle = branding?.site_name || 'SabiRemix';
@@ -101,41 +99,29 @@ export default function Header({
           {userProfile ? (
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <Link
-                href="/account"
-                className="group inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-emerald-300 hover:bg-white transition-all duration-150 active:scale-[0.96]"
-                title="Open Member Dashboard"
+                href={isAdmin ? '/admin' : '/account'}
+                className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-all duration-150 active:scale-[0.96]"
+                title={isAdmin ? 'Open Admin Dashboard' : 'Open Member Dashboard'}
               >
-                <UserCheck
-                  strokeWidth={1.75}
-                  className="h-3.5 w-3.5 text-emerald-600 shrink-0 transition-transform duration-150 group-hover:scale-110"
-                />
-                <span className="max-w-28 truncate" suppressHydrationWarning>
-                  {userProfile.full_name || userProfile.email}
-                </span>
-                <span
-                  className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
-                    isAdmin
-                      ? 'bg-rose-100 text-rose-700'
-                      : isVip
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  {isAdmin ? 'ADMIN' : isVip ? 'VIP' : 'FREE'}
-                </span>
+                {isAdmin ? (
+                  <ShieldCheck strokeWidth={1.75} className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                ) : (
+                  <UserCheck strokeWidth={1.75} className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                )}
+                <span>{t('nav.dashboard', 'Dashboard')}</span>
               </Link>
 
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  title={t('nav.signOut', 'Sign Out')}
+                  title={t('nav.signOut', 'Logout')}
                   className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 transition-all duration-150 active:scale-[0.96] cursor-pointer"
                 >
                   <LogOut
                     strokeWidth={1.75}
                     className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                   />
-                  <span>{t('nav.signOut', 'Sign Out')}</span>
+                  <span>{t('nav.signOut', 'Logout')}</span>
                 </button>
               </form>
             </div>

@@ -220,49 +220,99 @@ export async function POST(req: NextRequest) {
     // Call Groq LLM configured in Admin -> AI & LLM Management
     const aiSettings = await getSystemSettings<AILLMSettings>('ai_llm_settings');
     const groqKey = aiSettings?.groq_api_key?.trim() || process.env.GROQ_API_KEY || '';
-    const groqModel =
-      aiSettings?.active_provider === 'groq' && aiSettings?.model?.trim()
-        ? aiSettings.model.trim()
-        : 'llama-3.3-70b-versatile';
+    const geminiKey = aiSettings?.gemini_api_key?.trim() || process.env.GEMINI_API_KEY || '';
+
+    const rawModel = aiSettings?.model?.trim() || '';
+    const isValidGroqModel =
+      rawModel.length > 0 &&
+      !rawModel.toLowerCase().includes('gemini') &&
+      !['llama3-70b-8192', 'llama-3.1-70b-versatile', 'mixtral-8x7b-32768'].includes(rawModel);
+    const groqModel = isValidGroqModel ? rawModel : 'llama-3.3-70b-versatile';
+
+    const groundedFallback = (q: string): string => {
+      const lower = q.toLowerCase();
+      if (lower.includes('cap') || lower.includes('limit') || lower.includes('remix')) {
+        return 'Daily remix limits depend on your tier: Guest Visitors get 3 remixes/day (up to 12 legs, 2 splits), Free Accounts get 10/day (up to 25 legs, 3 splits, 1 OCR/day), and VIP Pro / Admin plans get Unlimited remixes, legs, and OCR scans. Visit /pricing or /account/billing to upgrade.';
+      }
+      if (lower.includes('split') || lower.includes('sportybet') || lower.includes('bet9ja') || lower.includes('1xbet')) {
+        return 'Go to /remix, select your source bookmaker (SportyBet, Bet9ja, 1xBet, BetKing, or MSport), enter a booking code or paste your slip text, then choose Split into 2 or 3 Slips and export to your target bookmaker.';
+      }
+      if (lower.includes('bachs') || lower.includes('pay') || lower.includes('billing') || lower.includes('checkout')) {
+        return 'Go to /account/billing (or /pricing), choose Weekly, Monthly, or Yearly VIP Pro, and complete checkout via the active gateway (Bachs Pay, Paystack, Stripe, or Manual). Your VIP access activates automatically once confirmed.';
+      }
+      return 'I have logged your message for our live support team. Meanwhile, you can remix slips at /remix, check daily tips at /predictions, or manage VIP plans at /account/billing.';
+    };
+
+    const callGroq = async (modelName: string, recentHistory: Array<{ role: 'user' | 'assistant'; content: string }>) => {
+      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${groqKey}`,
+        },
+        body: JSON.stringify({
+          model: modelName,
+          temperature: 0.25,
+          max_tokens: 450,
+          messages: [
+            { role: 'system', content: GROUNDED_SYSTEM_PROMPT },
+            ...recentHistory,
+          ],
+        }),
+        cache: 'no-store',
+      });
+      const groqJson = await groqRes.json().catch(() => ({}));
+      if (!groqRes.ok) {
+        console.error('Groq support error:', groqRes.status, groqJson?.error?.message || groqJson);
+        return null;
+      }
+      return groqJson?.choices?.[0]?.message?.content?.trim() || null;
+    };
 
     let replyText = '';
-    if (!groqKey) {
-      replyText =
-        'Our AI assistant is currently awaiting its Groq API key in Admin → AI & LLM Management. Your message has been logged for a live support agent—please check back shortly or visit /pricing and /remix.';
-    } else {
-      const history = await listMessages(conv.id);
-      const recentHistory = history.slice(-10).map((m) => ({
-        role: m.sender === 'user' ? ('user' as const) : ('assistant' as const),
-        content: m.content,
-      }));
+    const history = await listMessages(conv.id);
+    const recentHistory = history.slice(-10).map((m) => ({
+      role: m.sender === 'user' ? ('user' as const) : ('assistant' as const),
+      content: m.content,
+    }));
 
+    if (groqKey) {
       try {
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${groqKey}`,
-          },
-          body: JSON.stringify({
-            model: groqModel,
-            temperature: 0.25,
-            max_tokens: 450,
-            messages: [
-              { role: 'system', content: GROUNDED_SYSTEM_PROMPT },
-              ...recentHistory,
-            ],
-          }),
-          cache: 'no-store',
-        });
-
-        const groqJson = await groqRes.json().catch(() => ({}));
-        replyText =
-          groqJson?.choices?.[0]?.message?.content?.trim() ||
-          'I could not generate a response right now. A live agent has received your message in the queue.';
+        replyText = (await callGroq(groqModel, recentHistory)) || '';
+        if (!replyText && groqModel !== 'llama-3.3-70b-versatile') {
+          replyText = (await callGroq('llama-3.3-70b-versatile', recentHistory)) || '';
+        }
       } catch {
-        replyText =
-          'Connection to the AI support engine timed out. Your message has been saved for a live agent.';
+        replyText = '';
       }
+    }
+
+    if (!replyText && geminiKey) {
+      try {
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: GROUNDED_SYSTEM_PROMPT }] },
+              contents: recentHistory.map((m) => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.content }],
+              })),
+            }),
+            cache: 'no-store',
+          }
+        );
+        const gJson = await gRes.json().catch(() => ({}));
+        replyText = gJson?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      } catch {
+        replyText = '';
+      }
+    }
+
+    if (!replyText) {
+      replyText = groundedFallback(message);
     }
 
     await saveMessage(conv.id, 'ai', replyText);

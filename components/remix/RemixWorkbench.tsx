@@ -328,14 +328,14 @@ export default function RemixWorkbench({
       )}
 
       {/* Step 1: Import Slip */}
-      <section className="rounded-2xl border border-[#1C2541] bg-[#111C38]/90 p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#1C2541] pb-4">
+      <section className="glass-surface rounded-2xl p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
               <Ticket className="h-4 w-4" />
               <span>Step 1 • Load Any Bet Slip</span>
             </div>
-            <h2 className="mt-1 text-lg sm:text-xl font-bold text-white">
+            <h2 className="mt-1 text-lg sm:text-xl font-extrabold text-slate-900">
               Import by Booking Code, Paste List, or AI Picks
             </h2>
           </div>
@@ -345,16 +345,16 @@ export default function RemixWorkbench({
               type="button"
               onClick={() => handleExtract('sample')}
               disabled={loadingExtract || remixUnavailable}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3A506B] bg-[#1C2541] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/60 hover:text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 transition cursor-pointer"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
-              Load Sample 10-Leg Slip
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              Load Sample Slip
             </button>
             <button
               type="button"
               onClick={() => handleExtract('ai-predictions')}
               disabled={loadingExtract || remixUnavailable || (usage !== null && !usage.limits.features.predictions)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3A506B] bg-[#0B132B] px-3 py-2 text-xs font-semibold text-[#48CAE4] hover:border-[#48CAE4] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-sky-700 hover:border-sky-300 hover:bg-sky-50 transition cursor-pointer"
             >
               Import Today&apos;s AI Picks
             </button>
@@ -363,7 +363,7 @@ export default function RemixWorkbench({
 
         {/* Bookmaker Selector Pills */}
         <div className="mt-4">
-          <label className="block text-xs font-semibold text-slate-400 mb-2">
+          <label className="block text-xs font-semibold text-slate-600 mb-2">
             Source Bookmaker
           </label>
           <div className="flex flex-wrap gap-2">
@@ -376,8 +376,8 @@ export default function RemixWorkbench({
                   onClick={() => setSourceBookmaker(b.id)}
                   className={`rounded-xl px-3.5 py-2 text-xs font-bold border transition cursor-pointer ${
                     active
-                      ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300 shadow-sm'
-                      : 'border-[#1C2541] bg-[#0B132B] text-slate-300 hover:border-[#3A506B]'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-2xs'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
                   }`}
                 >
                   {b.name}
@@ -385,21 +385,21 @@ export default function RemixWorkbench({
               );
             })}
           </div>
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-[11px] text-slate-500">
             {BOOKMAKERS[sourceBookmaker].notes}
           </p>
         </div>
 
         {/* Input Mode Tabs */}
-        <div className="mt-5 flex flex-wrap gap-2 border-b border-[#1C2541]">
+        <div className="mt-5 flex flex-wrap gap-2 border-b border-slate-200">
           <button
             type="button"
             onClick={() => setInputMode('code')}
             disabled={remixUnavailable}
             className={`px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'code'
-                ? 'border-emerald-400 text-emerald-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-emerald-600 text-emerald-700'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             Booking Code Lookup
@@ -410,8 +410,8 @@ export default function RemixWorkbench({
             disabled={remixUnavailable}
             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'paste'
-                ? 'border-emerald-400 text-emerald-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-emerald-600 text-emerald-700'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <ClipboardPaste className="h-3.5 w-3.5" />
@@ -423,8 +423,8 @@ export default function RemixWorkbench({
             disabled={remixUnavailable || ocrUnavailable}
             className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
               inputMode === 'ocr'
-                ? 'border-emerald-400 text-emerald-300'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-emerald-600 text-emerald-700'
+                : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
             <ImagePlus className="h-3.5 w-3.5" />
@@ -439,13 +439,13 @@ export default function RemixWorkbench({
               value={bookingCode}
               onChange={(e) => setBookingCode(e.target.value)}
               placeholder={`Enter ${BOOKMAKERS[sourceBookmaker].name} code (e.g. ${BOOKMAKERS[sourceBookmaker].codeExample})`}
-              className="flex-1 rounded-xl border border-[#3A506B] bg-[#0B132B] px-4 py-2.5 text-sm font-mono text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
             <button
               type="button"
               onClick={() => handleExtract('code')}
               disabled={loadingExtract || !bookingCode.trim()}
-              className="rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-[#0B132B] hover:bg-emerald-400 disabled:opacity-50 transition cursor-pointer"
+              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer active:scale-[0.98]"
             >
               {loadingExtract ? 'Extracting...' : 'Extract Games'}
             </button>
@@ -457,26 +457,26 @@ export default function RemixWorkbench({
               value={pasteText}
               onChange={(e) => setPasteText(e.target.value)}
               placeholder="Paste matches one per line: Home vs Away | Market | Selection @ Odds"
-              className="w-full rounded-xl border border-[#3A506B] bg-[#0B132B] p-3.5 text-xs sm:text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-slate-500">
                 Supports formats from WhatsApp, Telegram, X, SportyBet, Bet9ja, 1xBet, BetKing &amp; MSport.
               </span>
               <button
                 type="button"
                 onClick={() => handleExtract('paste')}
                 disabled={loadingExtract || !pasteText.trim()}
-                className="rounded-xl bg-emerald-500 px-5 py-2 text-xs sm:text-sm font-bold text-[#0B132B] hover:bg-emerald-400 disabled:opacity-50 transition cursor-pointer"
+                className="rounded-xl bg-emerald-600 px-5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer active:scale-[0.98]"
               >
                 {loadingExtract ? 'Parsing...' : 'Parse Pasted Slip'}
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-4 rounded-xl border border-dashed border-[#3A506B] bg-[#0B132B]/70 p-6 text-center space-y-3">
-            <ImagePlus className="h-8 w-8 text-emerald-400 mx-auto" />
-            <div className="text-xs sm:text-sm font-semibold text-white">
+          <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3">
+            <ImagePlus className="h-8 w-8 text-emerald-600 mx-auto" />
+            <div className="text-xs sm:text-sm font-bold text-slate-900">
               Upload a {BOOKMAKERS[sourceBookmaker].name} Bet Slip Screenshot
             </div>
             <p className="text-[11px] text-slate-400 max-w-md mx-auto">
